@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Đối chiếu biên bản</title>
+<meta name="claude:search" content="Công cụ đối chiếu biên bản giao hàng với đơn tổng trong ngày. Người dùng tải ảnh đơn tổng và biên bản, duyệt những ô nghi ngờ, xem hàng hụt ký hoặc thiếu biên bản rồi chép tin nhắn gửi nhóm. Giao diện trắng, bảng số đậm trên nền vàng.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#f1f3f5);--mo:light-dark(#55606b,#a9b4be);--vien:light-dark(#d5dade,#39434c);--nen2:light-dark(#f3f4f5,#1b2127);--vang:#ffd84a;--do:light-dark(#b3261e,#ff9a90);--xanh:light-dark(#17653a,#7fd6a2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+main,.dau>div,.so .luoi{max-width:1100px;margin:auto;padding-inline:16px}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.1;margin:0;font-weight:800}h2{font-size:20px;margin:28px 0 8px;font-weight:800}h3{font-size:17px;margin:0;font-weight:800}
+p{margin:6px 0}.mo{color:var(--mo);font-size:14px}.do{color:var(--do);font-weight:700}.xanh{color:var(--xanh);font-weight:700}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--vien);border-radius:8px;min-height:44px;padding:8px 12px}
+button{cursor:pointer;font-weight:700}button.chinh{background:var(--ink);color:var(--bg);border-color:var(--ink)}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
+[hidden]{display:none!important}
+.hang{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.day{justify-content:space-between}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.dau{padding:18px 0 0}.dau .tren{padding-bottom:14px}
+.so{background:var(--vang);color:#101418;margin-top:0}
+.so .luoi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-block:16px}
+.so b{display:block;font-size:clamp(28px,7vw,46px);line-height:1;font-weight:800}.so span{font-size:14px;font-weight:700}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--vien);z-index:5}
+nav div{max-width:1100px;margin:auto;display:flex;padding-inline:8px}
+nav button{flex:1;border:0;border-radius:0;border-bottom:4px solid transparent;background:none;padding:10px 4px}nav button[aria-selected=true]{border-color:var(--vang)}
+.dem{background:var(--do);color:var(--bg);border-radius:20px;padding:1px 8px;font-size:13px;margin-left:4px}
+main{padding-block:16px 80px}
+#bao{position:fixed;left:16px;right:16px;bottom:16px;max-width:560px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;z-index:20;font-weight:700}
+</style>
+<header class="dau">
+  <div class="tren hang day"><h1>Đối chiếu biên bản</h1><label class="hang"><span class="mo">Ngày giao</span><input type="date" id="ngay"></label></div>
+  <p class="mo" id="ghichu" style="max-width:1100px;margin:0 auto;padding:0 16px 10px"></p>
+  <section class="so" aria-label="Tóm tắt"><div class="luoi" id="tomtat"></div></section>
+</header>
+<nav><div role="tablist" id="tabs"></div></nav>
+<style>
+.the{border:1px solid var(--vien);border-radius:12px;padding:12px;margin:10px 0}.the.can{border:2px solid var(--vang)}
+.lydo{background:light-dark(#fff3c4,#3b3210);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:15px}
+.dong{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-top:1px solid var(--vien);padding:8px 0}
+.dong input{width:92px;text-align:right}.dong .di{min-width:84px}
+.di[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.dong .lydo{grid-column:1/-1;margin:0}
+.anh{display:flex;gap:8px;overflow-x:auto;padding-block:6px}.anh button{flex:none;width:96px;height:116px;padding:0;overflow:hidden}.anh>div{flex:none;display:grid;gap:4px}.anh .xt{height:auto;font-size:14px}.anh img,.bb img{width:100%;height:100%;object-fit:cover;display:block}
+.bb{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px}.bb>button{height:150px;padding:0;overflow:hidden;font-size:13px}
+.kq{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(64px,.5fr));gap:8px;border-top:1px solid var(--vien);padding:10px 0;align-items:baseline}
+.kq>span:nth-child(n+2){text-align:right}.kq.tieude{font-size:13px;color:var(--mo);border:0;padding-bottom:0}
+.xem{position:fixed;inset:0;background:#000d;z-index:30;display:grid;grid-template-rows:auto 1fr}.xem .hang{padding:10px;justify-content:flex-end}.xem .khung{overflow:auto;display:grid;place-items:center}.xem img{max-width:100%;max-height:85vh;transition:transform .15s}
+.nhom{max-width:1100px;margin:auto;padding:14px 16px 0}
+textarea{width:100%;min-height:300px;line-height:1.45}
+.cong{max-width:420px;margin:40px auto;display:grid;gap:12px}
+summary{cursor:pointer;font-weight:700;min-height:44px;padding:10px 0}
+@media(max-width:520px){.bb{grid-template-columns:76px minmax(0,1fr)}.bb>button{height:104px}.dong input{width:78px}.dong .di{min-width:70px;padding-inline:6px}}
+</style>
+<div class="nhom hang" id="nhom" role="group" aria-label="Loại đơn"></div>
+<main id="chinh"></main>
+<div id="bao" role="status" hidden></div>
+<div class="xem" id="xem" hidden><div class="hang"><button data-v="xoay">Xoay</button><button data-v="to">Phóng to</button><button data-v="dongxem">Đóng</button></div><div class="khung"><img id="xemanh" alt="Ảnh gốc"></div></div>
+<!--DEMO-->
+<script>
+/* ==================== CẤU HÌNH ==================== */
+const CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbxwcMnwveRzQRG__3xnyoiJYHCUzdpGyOXU91mJWi1sogihoI_Jom0TOAYmULbQXJgVVg/exec',                       // dán link Ứng dụng web Apps Script (kết thúc bằng /exec)
+  NGUONG: { kg: 0.1, khac: 1 },      // lệch từ mức này trở lên thì báo
+  LECH_NGHI: 0.15,                   // số cân lệch hơn 15% so với đặt thì bắt người xem lại
+  ANH_MAX: 2200,                     // cạnh dài ảnh gửi AI (điểm ảnh)
+  SONG_SONG: 2,                      // số ảnh đọc cùng lúc
+  CHO_LUOT: 30,                      // quá lượt/phút của Gemini thì chờ bấy nhiêu giây rồi tự thử lại
+  THU_LAI: 4,                        // số lần tự thử lại
+  TEN_NHOM: 'ĐỐI CHIẾU BIÊN BẢN'
+};
+</script>
+<script>
+/* ==================== LUẬT ĐỐI CHIẾU (hàm thuần) ==================== */
+const chuan = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const tron = (n, k = 3) => Math.round((n + Number.EPSILON) * 10 ** k) / 10 ** k;
+const vn = n => n == null ? '–' : tron(n, 2).toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+function so(s) {                                         // số kiểu Việt: "1.532,15" "9,85" "2.100"
+  if (typeof s === 'number') return s;
+  let t = String(s ?? '').replace(/[^\d.,]/g, ''); if (!/\d/.test(t)) return null;
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  const n = Number(t); return Number.isFinite(n) ? n : null;
+}
+/* Chữ viết tay -> số cân, có xét số đặt */
+function suySo(viet, dat) {
+  const s = String(viet ?? '').trim();
+  if (s.includes('+')) { const p = s.split('+').map(so); return p.some(x => x == null) ? { sl: null, ly: `Không đọc được "${s}"` } : { sl: tron(p.reduce((a, b) => a + b)), ly: '' }; }
+  if (/^[.,]\d+$/.test(s) && dat) return { sl: tron(Math.floor(dat) + Number('0.' + s.slice(1))), ly: '' };
+  const v = so(s); if (v == null) return { sl: null, ly: `Không đọc được "${s}"` };
+  if (!dat || Math.abs(v - dat) <= Math.max(0.5, dat * CONFIG.LECH_NGHI)) return { sl: v, ly: '' };
+  for (const chuc of [Math.floor(dat / 10), Math.floor(dat / 10) - 1]) {
+    const t = tron(chuc * 10 + v);
+    if (chuc > 0 && v < 10 && Math.abs(t - dat) <= dat * CONFIG.LECH_NGHI) return { sl: t, ly: `Ghi "${s}" nhưng đặt ${vn(dat)}, có thể là ${vn(t)}` };
+  }
+  return { sl: v, ly: `Ghi "${s}", lệch nhiều so với số đặt ${vn(dat)}` };
+}
+const laCong = o => o.nhom === 'cong';
+const khoaDong = (kh, d, nhom) => (nhom === 'cong' ? 'c|' : '') + [chuan(kh), chuan(d.hang), chuan(d.dvt)].join('|');
+function gomDong(don) {                                  // gộp Đơn 1 + Đơn 2 cùng khách, cùng hàng
+  const m = new Map();
+  don.forEach(o => o.dong.forEach(d => {
+    const k = khoaDong(o.kh, d, o.nhom), L = m.get(k) || { k, nhom: o.nhom, kh: o.kh, hang: d.hang, dvt: d.dvt, dat: 0, don: [] };
+    L.dat = tron(L.dat + d.sl); if (!L.don.includes(o.id)) L.don.push(o.id); m.set(k, L);
+  }));
+  return [...m.values()];
+}
+const giong = (a, b) => {                                // độ giống tên 0..1
+  const x = new Set(chuan(a).split(' ')), y = new Set(chuan(b).split(' ')); let c = 0;
+  x.forEach(t => y.has(t) && c++); return c ? 2 * c / (x.size + y.size) : 0;
+};
+/* Dòng viết tay thêm -> tìm dòng đơn trong DDH */
+function timGhep(ps, lines, coDau) {
+  let hay = null;
+  lines.forEach(L => {
+    if (coDau.has(L.k) || laCong(L)) return;
+    const kh = giong(ps.khach, L.kh.replace(/^[z0-9]+\./i, '')); if (kh < 0.5) return;
+    const h = giong(ps.hang, L.hang); if (h < 0.4) return;
+    if (!hay || kh + h > hay.d) hay = { d: kh + h, k: L.k, chac: h >= 0.99 };
+  });
+  return hay;
+}
+/* Trạng thái đi hàng của từng dòng */
+function tinhKho(don, R) {
+  const lines = gomDong(don), dau = new Map();
+  lines.forEach(L => { const r = R('kho', L.k); if (r) dau.set(L.k, { ...r }); });
+  const ps = R.all('ps').map(p => ({ ...p.json, id: p.id })).filter(p => !p.bo);
+  const coDau = new Set([...dau].filter(([, r]) => r.gh || r.gs || r.sv || r.thay).map(([k]) => k)), roi = [];
+  ps.forEach(p => {
+    const them = /\b(them|bu)\b/.test(chuan(p.goc));           // "thêm 2kg", "bù 0,3" là cộng thêm, không phải tổng
+    if (them && p.ghep) { const cu = dau.get(p.ghep) || {}; coDau.add(p.ghep); dau.set(p.ghep, { ...cu, gh: true, thay: true, cong: tron((cu.cong || 0) + (so(p.sv) || 0)), tay: p.goc }); return; }
+    if (them) return roi.push(p);
+    const g = p.ghep ? { k: p.ghep, chac: true } : timGhep(p, lines, coDau);
+    if (!g) return roi.push(p);
+    const cu = dau.get(g.k) || {}; coDau.add(g.k);
+    dau.set(g.k, { ...cu, gh: p.gach, gs: false, sv: p.sv, thay: true, nguoi: cu.nguoi || p.nguoi, tay: p.goc, ly: g.chac ? '' : `Dòng viết tay "${p.goc}" có phải mặt hàng này?` });
+  });
+  const coGach = r => !!(r && (r.gh || r.gs));
+  const theoKH = new Map(); lines.forEach(L => theoKH.set(L.kh, [...(theoKH.get(L.kh) || []), L]));
+  lines.forEach(L => {
+    const r = dau.get(L.k), K = R('khach', chuan(L.kh)) || {}, ca = theoKH.get(L.kh);
+    L.nguoi = (r && r.nguoi) || K.nguoi || ''; L.gc = (r && r.gc) || ''; L.tay = r && r.tay; L.di = null; L.sl = null; L.ly = '';
+    if (r && r.sua) { L.di = r.sua.di; L.sl = r.sua.di ? r.sua.sl : 0; L.nguoiSua = true; return; }
+    if (laCong(L)) {                                     // đơn công không có đơn tổng: so với số đặt
+      L.di = true; L.sl = tron(L.dat + (r && r.cong || 0)); L.theoDat = true; return;
+    }
+    if (!r || !(r.thay || coGach(r))) return;
+    const di = coGach(r) || (K.gt && !ca.some(x => coGach(dau.get(x.k))));
+    L.di = !!di; L.sl = 0;
+    if (di) { const s = r.sv ? suySo(r.sv, L.dat) : { sl: L.dat, ly: '' }; L.sl = r.cong && !r.sv ? tron(L.dat + r.cong) : s.sl; L.ly = s.ly; }
+    else if (r.sv && so(r.sv) !== L.dat) L.ly = `Có ghi "${r.sv}" nhưng không gạch`;
+    if (r.ly) L.ly = [L.ly, r.ly].filter(Boolean).join('. ');
+    if (/tra|bam|hu |thieu/.test(chuan(L.gc) + ' ') && L.di) L.ly = [L.ly, `Ghi chú: ${L.gc}`].filter(Boolean).join('. ');
+  });
+  return { lines, psRoi: roi };
+}
+/* Biên bản -> đơn hàng */
+const soDuoi = s => (String(s ?? '').match(/\d{9,}/) || [''])[0].slice(-9);
+function timDon(b, don) {
+  // Số đơn tư và công trùng phần số, nên phải xét cả chữ ĐHTU / ĐHCONG
+  const dau = /C[O0]N/i.test(b.soAI || '') ? 'cong' : /T[UƯ]/i.test(b.soAI || '') ? 'tu' : '';
+  const co = don.filter(o => !o.koBB && (!dau || (o.nhom || 'tu') === dau)), n = soDuoi(b.soAI);
+  const trungSo = n ? co.filter(x => soDuoi(x.id) === n) : [];
+  if (trungSo.length === 1 && dau) return { o: trungSo[0] };
+  const po = String([b.po, b.gcIn].join(' ')).match(/\d{7,}/g) || [];
+  const theoPO = co.filter(x => (x.dg.match(/\d{7,}/g) || []).some(t => po.includes(t))); if (theoPO.length === 1) return { o: theoPO[0] };
+  let hay = null, nhi = 0;
+  (trungSo.length ? trungSo : co).forEach(x => {
+    const ten = Math.max(giong(b.khach, x.ten), giong(b.noi, x.kh.replace(/^z\./, '')), giong(b.khach, x.kh.replace(/^z\./, '')));
+    const h = b.dong.filter(d => x.dong.some(e => Math.max(giong(d.ten, e.hang), giong(d.ten, e.goi)) >= 0.6 && (d.in == null || Math.abs(d.in - e.sl) < 0.01))).length / Math.max(b.dong.length, x.dong.length);
+    const d = ten + 1.5 * h; if (ten < 0.2 || h < 0.5) return;
+    if (!hay || d > hay.d) { nhi = hay ? hay.d : 0; hay = { d, o: x }; } else nhi = Math.max(nhi, d);
+  });
+  return hay && hay.d - nhi > 0.15 ? { o: hay.o, ly: 'Ảnh không thấy rõ số đơn, ghép theo tên khách và mặt hàng' } : {};
+}
+function tinhBB(b, don) {
+  const t = b.so ? { o: don.find(x => x.id === b.so) } : timDon(b, don), o = t.o || null, lySL = [], dong = [];
+  if (!o) return { o, dong, ly: ['Chưa biết của đơn nào, hãy chọn đơn'], can: true, canSL: true };
+  if (t.ly) lySL.push(t.ly);
+  const con = b.dong.map((d, i) => ({ ...d, i }));
+  o.dong.forEach((e, j) => {
+    let hay = null;
+    con.forEach(d => { const s = Math.max(giong(d.ten, e.hang), giong(d.ten, e.goi)) + (d.in != null && Math.abs(d.in - e.sl) < 0.01 ? 0.5 : 0); if (s >= 0.7 && (!hay || s > hay.s)) hay = { s, d }; });
+    const r = { j, hang: e.hang, dvt: e.dvt, dat: e.sl, gia: e.gia, nhan: null, ly: '' };
+    if (hay) {
+      const d = hay.d; con.splice(con.indexOf(d), 1); r.viet = d.viet; r.gia = d.gia || e.gia;
+      if (d.viet) { const s = suySo(d.viet, e.sl); r.nhan = s.sl; r.ly = s.ly; }
+      else if (d.gach) { r.nhan = 0; r.ly = 'Bị gạch, không ghi số: khách không nhận?'; }
+      else r.nhan = e.sl;
+    } else r.ly = 'Không thấy dòng này trong ảnh';
+    const s = b.sua && b.sua[j]; if (s != null) { r.nhan = s; r.ly = ''; r.daSua = true; }
+    dong.push(r);
+  });
+  con.forEach(d => lySL.push(`Biên bản có "${d.ten}"${d.in != null ? ' ' + vn(d.in) : ''} nhưng đơn không có`));
+  /* Kiểm chéo bằng tổng tiền viết tay */
+  const T = so(b.tong); let goiY = null;
+  if (T && dong.every(r => r.nhan != null)) {
+    const tong = dong.reduce((a, r) => a + r.nhan * r.gia, 0);
+    if (Math.abs(tong - T) > 1000) {
+      const ung = dong.filter(r => r.viet && !r.daSua && r.gia).map(r => ({ j: r.j, sl: (T - (tong - r.nhan * r.gia)) / r.gia, cu: r.nhan })).filter(x => Math.abs(x.sl - tron(x.sl, 2)) < 0.0006 && Math.abs(x.sl - x.cu) <= x.cu * 0.1);
+      if (ung.length === 1) goiY = { j: ung[0].j, sl: tron(ung[0].sl, 2) };
+      const r = goiY && dong.find(x => x.j === goiY.j);
+      lySL.push(`Tổng viết tay ${vn(T)} không khớp số đọc được (${vn(Math.round(tong))})` + (r ? `. ${r.hang} phải là ${vn(goiY.sl)}, không phải ${vn(r.nhan)}` : ''));
+    }
+  }
+  const chanCa = lySL.length > 0;
+  if (b.gc) lySL.push(`Khách ghi: "${b.gc}"`);
+  dong.forEach(r => r.ly && lySL.push(`${r.hang}: ${r.ly}`));
+  const lyKy = b.ky === 'khongthay' ? ['Ảnh không thấy chỗ ký nhận'] : [];
+  return { o, dong, goiY, ly: [...lySL, ...lyKy], canSL: !b.xn && chanCa, can: !b.xn && lySL.length + lyKy.length > 0 };
+}
+function doiChieu(don, R) {
+  const kho = tinhKho(don, R), bbs = R.all('bb').map(r => ({ id: r.id, b: r.json, t: tinhBB(r.json, don) }));
+  const theoDon = new Map();
+  bbs.forEach(x => { if (!x.t.o) return; const k = x.t.o.id; if (theoDon.has(k)) { x.trung = true; x.t.ly.unshift('Đơn này đã có một biên bản khác. App đang dùng tờ tải trước; hãy xem ảnh và xoá tờ không cần'); x.t.can = true; } else theoDon.set(k, x); });
+  const doan = { xem: [], hut: [], du: [], quenGach: [], chuaDi: [], chenh: [], khop: [], cho: [], thieuKy: [], thieuBB: [] }, tenDon = new Map(don.map(o => [o.id, o]));
+  kho.lines.forEach(L => {
+    const dbb = L.don.filter(id => !tenDon.get(id).koBB); if (!dbb.length) return;
+    const co = dbb.filter(id => theoDon.has(id)), x = { L, nhan: null, d: null, bb: co.map(id => theoDon.get(id).id) };
+    if (co.length < dbb.length) { if (co.length) doan.cho.push(x); else if (L.di === false) doan.chuaDi.push(x); else if (L.di === null || L.ly) doan.xem.push({ ...x, vi: 'kho', ly: L.ly || 'Chưa đọc được trên đơn tổng' }); return; }
+    const r = co.flatMap(id => theoDon.get(id).t.dong.filter(e => khoaDong(L.kh, e, L.nhom) === L.k));
+    if (r.every(e => e.nhan != null)) x.nhan = tron(r.reduce((a, e) => a + e.nhan, 0));
+    const bbCan = co.map(id => theoDon.get(id)).find(y => y.t.canSL);
+    if (bbCan) return doan.xem.push({ ...x, vi: 'bb', ly: bbCan.t.ly[0] });
+    const nghi = r.find(e => e.ly && !co.some(id => theoDon.get(id).b.xn && theoDon.get(id).t.dong.includes(e)));
+    if (nghi) return doan.xem.push({ ...x, vi: 'bb', ly: nghi.ly });
+    if (x.nhan == null) return doan.xem.push({ ...x, vi: 'bb', ly: 'Biên bản thiếu số của mặt hàng này' });
+    if (L.di === null || L.ly || (L.di && L.sl == null)) return doan.xem.push({ ...x, vi: 'kho', ly: L.ly || 'Chưa đọc được trên đơn tổng' });
+    if (!L.di) return (x.nhan > 0 ? doan.quenGach : doan.chuaDi).push(x);
+    x.d = tron(x.nhan - L.sl);
+    const ng = chuan(L.dvt) === 'kg' ? CONFIG.NGUONG.kg : CONFIG.NGUONG.khac;
+    (Math.abs(x.d) < ng - 1e-9 ? doan.khop : L.theoDat ? doan.chenh : x.d < 0 ? doan.hut : doan.du).push(x);
+  });
+  don.forEach(o => {
+    if (o.koBB || R('bo', o.id)) return;
+    const Ls = kho.lines.filter(L => L.don.includes(o.id)), nguoi = Ls.map(L => L.nguoi).find(Boolean) || '';
+    const x = theoDon.get(o.id);
+    if (!x) { if (Ls.some(L => L.di)) doan.thieuBB.push({ o, nguoi, sau: Ls.filter(L => L.di).map(L => L.hang) }); }
+    else if (x.b.ky !== 'co') doan.thieuKy.push({ o, nguoi, x, chac: x.b.ky === 'khong' });
+  });
+  return { ...kho, bbs, ...doan, canKho: kho.lines.filter(L => L.ly && !L.nguoiSua).length + kho.psRoi.length, canBB: bbs.filter(x => x.t.can).length };
+}
+const tenKH = s => s.replace(/^(z|\d+)\./, '').trim();
+function locNhom(K, n) {                                 // chỉ giữ đơn tư hoặc đơn công
+  if (n === 'tat') return K;
+  const o = { ...K }, dung = x => ((x.L || x.o || x).nhom || 'tu') === n;
+  ['lines', 'xem', 'hut', 'du', 'chenh', 'quenGach', 'chuaDi', 'khop', 'cho', 'thieuKy', 'thieuBB'].forEach(k => o[k] = K[k].filter(dung));
+  o.bbs = K.bbs.filter(x => !x.t.o || dung(x.t.o));
+  o.canKho = o.lines.filter(L => L.ly && !L.nguoiSua).length + o.psRoi.length; o.canBB = o.bbs.filter(x => x.t.can).length;
+  return o;
+}
+function taoTin(ngay, K, nhom = 'tat') {
+  const [y, m, d] = ngay.split('-'), ra = [`${CONFIG.TEN_NHOM} ${d}/${m}${nhom === 'tu' ? ' – ĐƠN TƯ' : nhom === 'cong' ? ' – ĐƠN CÔNG' : ''}`], muc = (t, a) => a.length && ra.push('', t, ...a);
+  const dg = n => n ? ` (${n})` : '';
+  const dl = x => `• ${tenKH(x.L.kh)} – ${x.L.hang}: ${x.L.theoDat ? 'đặt' : 'đi'} ${vn(x.L.sl)}, ${x.L.theoDat ? 'biên bản ghi' : 'ký nhận'} ${vn(x.nhan)} → ${x.d >= 0 ? 'dư' : x.L.theoDat ? 'thiếu' : 'hụt'} ${vn(Math.abs(x.d))} ${x.L.dvt}${dg(x.L.nguoi)}`;
+  muc('HỤT KÝ', [...K.hut].sort((a, b) => a.d - b.d).map(dl)); muc('DƯ KÝ', K.du.map(dl)); muc('ĐƠN CÔNG – BIÊN BẢN CHÊNH SO VỚI SỐ ĐẶT', K.chenh.map(dl));
+  muc('KHÁCH CÓ NHẬN NHƯNG ĐƠN TỔNG CHƯA GẠCH', K.quenGach.map(x => `• ${tenKH(x.L.kh)} – ${x.L.hang}: ký nhận ${vn(x.nhan)} ${x.L.dvt} (đặt ${vn(x.L.dat)})`));
+  muc('THIẾU CHỮ KÝ KHÁCH – nhờ đem ký lại', K.thieuKy.filter(x => x.chac).map(x => `• ${tenKH(x.o.kh)} – ${x.o.id}${dg(x.nguoi)}`));
+  muc('CHƯA THẤY CHỮ KÝ TRONG ẢNH – nhờ chụp lại', K.thieuKy.filter(x => !x.chac).map(x => `• ${tenKH(x.o.kh)} – ${x.o.id}${dg(x.nguoi)}`));
+  const g = new Map(); K.thieuBB.forEach(x => g.set(x.nguoi, [...(g.get(x.nguoi) || []), x]));
+  muc('CHƯA CÓ BIÊN BẢN', [...g].sort((a, b) => !a[0] - !b[0]).map(([n, a]) => {
+    const c = new Map(); a.forEach(x => c.set(tenKH(x.o.kh), (c.get(tenKH(x.o.kh)) || 0) + 1));
+    return `• ${n || 'Chưa ghi người giao'}: ${[...c].map(([t, k]) => k > 1 ? `${t} (${k} tờ)` : t).join(', ')}`;
+  }));
+  if (ra.length === 1) ra.push('', K.xem.length || K.canKho || K.canBB || !K.khop.length ? 'Chưa đối chiếu xong.' : 'Tất cả biên bản đã về và khớp số.');
+  return ra.join('\n');
+}
+/*HET_LUAT*/
+</script>
+<script>
+{
+/* ==================== TRẠNG THÁI & MÁY CHỦ ==================== */
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const nho = { doc(k) { try { return localStorage.getItem('dcbb_' + k) || ''; } catch { return ''; } }, ghi(k, v) { try { localStorage.setItem('dcbb_' + k, v); } catch {} } };
+const DEMO = window.DEMO || null, homNay = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
+const S = { ngay: DEMO ? DEMO.ngay : homNay(), don: [], recs: new Map(), tab: 'kq', nhom: 'tat', loc: { kho: true, bb: true }, viec: [], anh: new Map(), tin: null, tai: false, mo: new Set(), doc: new Map() };
+const R = (loai, id) => S.recs.get(loai + '~' + id) || null;
+R.all = loai => [...S.recs].filter(([k]) => k.startsWith(loai + '~')).map(([k, json]) => ({ id: k.slice(loai.length + 1), json }));
+let hen, K = null, luot = 0;
+function bao(t, lau = 3500) { const b = $('#bao'); b.textContent = t; b.hidden = false; clearTimeout(hen); hen = setTimeout(() => b.hidden = true, lau); }
+async function goi(viec, them = {}) {
+  const r = await fetch(CONFIG.API_URL, { method: 'POST', body: JSON.stringify({ pin: nho.doc('pin'), viec, ngay: S.ngay, nguoi: nho.doc('ten'), ...them }) });
+  const j = await r.json(); if (j.ok) return j.data;
+  if (j.loi === 'SAI_PIN') { nho.ghi('pin', ''); ve(); throw new Error('Mã PIN không đúng'); }
+  throw new Error(j.loi);
+}
+/* Lưu theo hàng đợi để thao tác nhanh không ghi đè lẫn nhau */
+let cho = new Map(), dangLuu = false;
+function luu(recs) {
+  recs.forEach(r => { const k = r.loai + '~' + r.id; r.json ? S.recs.set(k, r.json) : S.recs.delete(k); cho.set(S.ngay + '#' + k, { ngay: S.ngay, ...r }); });
+  S.tin = null;
+  if (DEMO) { nho.ghi('demo1', JSON.stringify([...S.recs])); cho.clear(); } else dayLuu();
+  ve();
+}
+async function dayLuu() {
+  if (dangLuu || !cho.size) return; dangLuu = true;
+  const lo = cho; cho = new Map();
+  try { const theo = {}; lo.forEach(r => (theo[r.ngay] ||= []).push({ loai: r.loai, id: r.id, json: r.json })); for (const n in theo) await goi('luu', { ngay: n, recs: theo[n] }); }
+  catch (e) { lo.forEach((v, k) => cho.has(k) || cho.set(k, v)); bao('Chưa lưu được, sẽ thử lại: ' + e.message, 6000); setTimeout(() => { dangLuu = false; dayLuu(); }, 5000); return; }
+  dangLuu = false; dayLuu();
+}
+addEventListener('beforeunload', e => { if (cho.size || dangLuu || S.viec.some(v => !v.loi)) e.preventDefault(); });
+async function taiNgay() {
+  const l = ++luot; S.recs = new Map(); S.don = []; S.tin = null; S.tai = true; ve();
+  try {
+    if (DEMO) { S.don = DEMO.don; let c = nho.doc('demo1'); S.recs = new Map(c ? JSON.parse(c) : DEMO.recs); }
+    else { const d = await goi('ngay'); if (l !== luot) return; S.don = d.don; d.recs.forEach(r => S.recs.set(r.loai + '~' + r.id, r.json)); }
+  } catch (e) { if (l === luot) bao('Không tải được ngày này: ' + e.message, 8000); }
+  if (l === luot) { S.tai = false; S.tin = null; ve(); }
+}
+/* ==================== TẢI ẢNH ==================== */
+async function nen(file) {
+  const u = URL.createObjectURL(file), im = new Image(); im.src = u;
+  try { await im.decode(); } catch { throw new Error('Không mở được ảnh này'); }
+  const t = Math.min(1, CONFIG.ANH_MAX / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.round(im.naturalWidth * t); c.height = Math.round(im.naturalHeight * t); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+  return c.toDataURL('image/jpeg', .88).split(',')[1];
+}
+function themAnh(loai, files) {
+  if (DEMO) return bao('Bản xem thử không gọi AI. Cài máy chủ xong mới tải ảnh mới được.', 6000);
+  const ngay = S.ngay, ds = [...files]; let trung = 0;
+  (async () => {
+    for (const f of ds) {
+      const d = await dauVan(f); if (ngay !== S.ngay) return;
+      if (d && (R.all('trang').some(t => t.json.h === d) || R.all('bb').some(b => b.json.h === d) || S.viec.some(v => v.h === d))) { trung++; continue; }
+      S.viec.push({ id: Math.random().toString(36).slice(2), loai, file: f, h: d, ngay, tt: 'cho' });
+    }
+    if (trung) bao(`Bỏ qua ${trung} ảnh đã tải trước đó`, 5000); ve(); chayAnh();
+  })();
+}
+/* Dấu vân của tệp ảnh: tải đúng tệp cũ thì nhận ra ngay, không tốn lượt AI */
+async function dauVan(f) { try { return [...new Uint8Array(await crypto.subtle.digest('SHA-1', await f.arrayBuffer()))].map(x => x.toString(16).padStart(2, '0')).join(''); } catch { return ''; } }
+async function chayAnh() {
+  while (S.viec.filter(v => v.tt === 'chay').length < CONFIG.SONG_SONG) { const v = S.viec.find(x => x.tt === 'cho'); if (!v) return; v.tt = 'chay'; motAnh(v).finally(() => { ve(); chayAnh(); }); }
+}
+const nghi = s => new Promise(r => setTimeout(r, s * 1000));
+async function goiAI(viec, them, bao1) {
+  for (let i = 0; ; i++) {
+    try { const r = await goi(viec, them); bao1(''); return r; }
+    catch (e) {
+      if (!e.message.startsWith('HET_LUOT')) throw e;
+      if (i >= CONFIG.THU_LAI) throw new Error('Hết lượt Gemini. Chờ ít phút rồi thử lại; nếu vẫn lỗi là đã hết lượt trong ngày.');
+      bao1(`quá lượt, tự thử lại sau ${CONFIG.CHO_LUOT} giây`); await nghi(CONFIG.CHO_LUOT); bao1('');
+    }
+  }
+}
+async function docLai(anhId) {
+  if (DEMO) return bao('Bản xem thử không gọi AI.');
+  if (S.doc.has(anhId)) return; const ngay = S.ngay; S.doc.set(anhId, 'Đang đọc…'); ve();
+  try {
+    const r = await goiAI('docBB', { anhId }, s => { S.doc.set(anhId, s || 'Đang đọc…'); ve(); });
+    if (ngay !== S.ngay) throw new Error('Bạn đã đổi ngày');
+    const moi = tuBB(r, R.all('bb').find(x => x.json.anh === anhId)?.json.h); if (!moi.length) throw new Error('Không thấy biên bản nào trong ảnh');
+    const giu = new Set(moi.map(x => x.id));
+    luu([...R.all('bb').filter(x => x.json.anh === anhId && !giu.has(x.id)).map(x => ({ loai: 'bb', id: x.id, json: null })), ...moi]); bao('Đã đọc lại, hãy xem số mới');
+  } catch (e) { bao('Chưa đọc lại được: ' + e.message, 8000); }
+  S.doc.delete(anhId); ve();
+}
+async function motAnh(v) {
+  try {
+    const b64 = await nen(v.file), lines = v.loai === 'kho' ? gomDong(S.don).filter(L => !laCong(L)) : [];
+    const r = await goiAI(v.loai === 'kho' ? 'docKho' : 'docBB', { ngay: v.ngay, b64, ds: lines.map((L, i) => ({ i, kh: L.kh, hang: L.hang, dat: L.dat })) }, s => { v.ghi = s; ve(); });
+    if (v.ngay !== S.ngay) throw new Error('Bạn đã đổi ngày khi ảnh đang đọc, hãy thử lại');
+    S.anh.set(r.anhId, 'data:image/jpeg;base64,' + b64);
+    luu(v.loai === 'kho' ? tuKho(r, lines, v.file.name, v.h) : tuBB(r, v.h)); S.viec = S.viec.filter(x => x !== v);
+  } catch (e) { v.tt = 'loi'; v.loi = e.message; }
+}
+function tuKho(r, lines, ten, dau) {
+  const ra = [{ loai: 'trang', id: r.anhId, json: { ten, h: dau } }], dong = r.kq.dong.filter(d => lines[d.i]), moi = new Set(dong.map(d => lines[d.i].k));
+  /* Chụp lại một trang đã tải: đa số mặt hàng trùng nhau -> thay bản đọc cũ, giữ số đã sửa tay */
+  const cu = R.all('trang').filter(t => { const n = [...moi].filter(k => R('kho', k)?.trang === t.id).length; return moi.size && n / moi.size >= 0.6; }).map(t => t.id);
+  const psCu = R.all('ps').filter(p => cu.some(id => p.id.startsWith(id + '_')));
+  cu.forEach(id => ra.push({ loai: 'trang', id, json: null })); psCu.forEach(p => ra.push({ loai: 'ps', id: p.id, json: null }));
+  r.kq.khach.forEach(k => {
+    const L = lines.find(x => chuan(x.kh) === chuan(k.ten)) || lines.find(x => giong(tenKH(x.kh), tenKH(k.ten)) > .8); if (!L) return;
+    const id = chuan(L.kh), c = R('khach', id) || {}, tronTrang = lines.filter(x => x.kh === L.kh).every(x => moi.has(x.k));
+    ra.push({ loai: 'khach', id, json: { ...c, gt: k.gach_ten || (!!c.gt && !(cu.length && tronTrang)), nguoi: c.tay ? c.nguoi : k.nguoi_giao || c.nguoi || '' } });
+  });
+  dong.forEach(d => { const L = lines[d.i], c = R('kho', L.k) || {}; ra.push({ loai: 'kho', id: L.k, json: { ...(c.sua ? { sua: c.sua } : {}), trang: r.anhId, thay: true, gh: d.gach_hang, gs: d.gach_so, sv: d.so_viet || '', gc: d.ghi_chu || '', nguoi: d.nguoi_giao || '' } }); });
+  const con = [...psCu], giongPs = (a, b) => giong(a.goc, b.goc) >= 0.7 || (a.hang && chuan(a.hang) === chuan(b.hang) && giong(a.khach, b.khach) >= 0.6);
+  r.kq.viet_them.forEach((p, i) => {
+    const j = { khach: p.khach || '', hang: p.hang || '', sv: p.so_viet || '', gach: p.da_gach, nguoi: p.nguoi_giao || '', goc: p.nguyen_van }, o = con.findIndex(x => giongPs(x.json, j));
+    if (o >= 0) { const x = con.splice(o, 1)[0].json; if (x.bo) j.bo = true; if (x.ghep) j.ghep = x.ghep; }
+    ra.push({ loai: 'ps', id: r.anhId + '_' + i, json: j });
+  });
+  if (cu.length) bao('Trang này đã tải trước đó: đã thay bản đọc mới, số bạn sửa tay vẫn giữ', 6000);
+  return ra;
+}
+function xoaTrang(id) {
+  const ra = [{ loai: 'trang', id, json: null }], khs = new Set();
+  R.all('ps').filter(p => p.id.startsWith(id + '_')).forEach(p => ra.push({ loai: 'ps', id: p.id, json: null }));
+  R.all('kho').filter(x => x.json.trang === id).forEach(x => { khs.add(x.id.split('|')[0]); ra.push({ loai: 'kho', id: x.id, json: x.json.sua ? { sua: x.json.sua } : null }); });
+  khs.forEach(k => { const c = R('khach', k); if (c && !R.all('kho').some(x => x.json.trang && x.json.trang !== id && x.id.startsWith(k + '|'))) ra.push({ loai: 'khach', id: k, json: c.tay ? { ...c, gt: false } : null }); });
+  luu(ra); bao('Đã xoá trang và các số đọc từ trang đó');
+}
+const tuBB = (r, dau) => r.kq.bien_ban.map((b, i) => ({ loai: 'bb', id: r.anhId + '_' + i, json: { anh: r.anhId, h: dau || '', soAI: b.so_don || '', po: b.so_po || '', khach: b.khach || '', noi: b.noi_giao || '', ky: b.ky_nhan, tong: b.tong_viet || '', gc: b.ghi_chu || '', dong: b.dong.map(d => ({ ten: d.ten, in: d.sl_in ?? null, gia: d.gia ?? null, gach: d.gach, viet: d.so_viet || '' })) } }));
+/* ==================== VẼ ==================== */
+const ONG = { kq: 'Kết quả', kho: 'Đơn tổng', bb: 'Biên bản' };
+const nutAnh = (id, t) => `<button data-v="xemanh" data-id="${esc(id)}" aria-label="Xem ${esc(t)}">${S.anh.has(id) || DEMO ? `<img alt="${esc(t)}" loading="lazy" src="${esc(S.anh.get(id) || id)}">` : 'Xem ảnh'}</button>`;
+const taiLen = (loai, t) => `<label class="hang the" for="f_${loai}"><b>${t}</b><input type="file" id="f_${loai}" data-f="${loai}" accept="image/*" multiple></label>` + S.viec.filter(v => v.loai === loai).map(v => `<div class="hang day dongviec"><span>${esc(v.file.name)}: ${v.tt === 'loi' ? `<span class="do">${esc(v.loi)}</span>` : v.tt === 'chay' ? esc(v.ghi || 'đang đọc…') : 'đang chờ'}</span>${v.tt === 'loi' ? `<span class="hang"><button data-v="thulai" data-id="${v.id}">Thử lại</button><button data-v="boviec" data-id="${v.id}">Bỏ</button></span>` : ''}</div>`).join('');
+function ve() {
+  const f = document.activeElement?.id;
+  $('#ngay').value = S.ngay; $('#ngay').disabled = !!DEMO;
+  $('#nhom').innerHTML = '';
+  if (!DEMO && !CONFIG.API_URL) { $('#chinh').innerHTML = '<div class="cong"><h2>Chưa nối máy chủ</h2><p>Dán link Ứng dụng web Apps Script vào CONFIG.API_URL trong file index.html.</p></div>'; return; }
+  if (!DEMO && !nho.doc('pin')) { $('#chinh').innerHTML = `<form class="cong" id="vao"><h2>Đăng nhập</h2><label>Tên của bạn<br><input id="v_ten" required value="${esc(nho.doc('ten'))}" style="width:100%"></label><label>Mã PIN<br><input id="v_pin" type="password" required style="width:100%"></label><button class="chinh">Vào</button></form>`; return; }
+  K = locNhom(doiChieu(S.don, R), S.nhom);
+  $('#ghichu').innerHTML = DEMO ? 'Bản xem thử với đơn và ảnh thật ngày 14/12. Số trong ảnh do Claude đọc sẵn, chưa phải Gemini đọc. <button data-v="datlai" style="min-height:32px;padding:2px 10px">Đặt lại từ đầu</button>' : S.tai ? 'Đang tải…' : S.don.length ? `${S.don.filter(o => !o.koBB && !laCong(o)).length} đơn tư, ${S.don.filter(o => !o.koBB && laCong(o)).length} đơn công` : 'Không có đơn nào cho ngày này.';
+  $('#tomtat').innerHTML = [[K.canKho + K.canBB, 'cần xem lại'], [K.hut.length + K.chenh.length, S.nhom === 'cong' ? 'mặt hàng chênh' : S.nhom === 'tu' ? 'mặt hàng hụt' : 'hàng hụt, chênh'], [K.thieuBB.length, 'thiếu biên bản'], [K.thieuKy.length, 'chưa có chữ ký']].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('');
+  $('#tabs').innerHTML = Object.entries(ONG).map(([k, t]) => { const n = k === 'kho' ? K.canKho : k === 'bb' ? K.canBB : 0; return `<button role="tab" id="t_${k}" aria-selected="${S.tab === k}" data-v="tab" data-id="${k}">${t}${n ? `<span class="dem">${n}</span>` : ''}</button>`; }).join('');
+  $('#nhom').innerHTML = [['tat', 'Tất cả'], ['tu', 'Đơn tư'], ['cong', 'Đơn công']].map(([k, t]) => `<button id="nh_${k}" data-v="nhom" data-id="${k}" class="${S.nhom === k ? 'chinh' : ''}" aria-pressed="${S.nhom === k}">${t}</button>`).join('');
+  $('#chinh').innerHTML = { kq: veKQ, kho: veKho, bb: veBB }[S.tab]();
+  if (f) document.getElementById(f)?.focus({ preventScroll: true });
+}
+const locNut = (k, n) => `<div class="hang" style="margin-top:12px"><button data-v="loc" data-id="${k}" class="${S.loc[k] ? 'chinh' : ''}" aria-pressed="${S.loc[k]}">Chỉ chỗ cần xem (${n})</button></div>`;
+function veKho() {
+  const theo = new Map(); K.lines.forEach(L => theo.set(L.kh, [...(theo.get(L.kh) || []), L]));
+  const canL = L => L.ly && !L.nguoiSua, tr = R.all('trang');
+  const chon = p => `<select data-c="ghep" data-id="${esc(p.id)}" id="g_${esc(chuan(p.id))}" style="max-width:100%"><option value="">Ghép vào mặt hàng…</option>${K.lines.filter(L => L.di !== true || (laCong(L) && giong(p.khach, L.kh) >= 0.5)).map(L => `<option value="${esc(L.k)}">${esc(tenKH(L.kh))} – ${esc(L.hang)}</option>`).join('')}</select>`;
+  return taiLen('kho', 'Thêm ảnh các trang đơn tổng') + (tr.length ? `<div class="anh">${tr.map((t, i) => `<div>${nutAnh(t.id, 'trang ' + (i + 1))}<button data-v="xoatrang" data-id="${esc(t.id)}" class="xt">${S.mo.has(t.id) ? 'Xoá thật?' : 'Xoá'}</button></div>`).join('')}</div>` : '') + locNut('kho', K.canKho) +
+    (K.psRoi.length ? `<h2>Dòng viết tay cần xếp chỗ</h2>` + K.psRoi.map(p => `<div class="the can"><b>${esc(p.goc)}</b><p class="mo">${/\b(them|bu)\b/.test(chuan(p.goc)) ? 'Ghép vào mặt hàng thì app cộng thêm vào số đặt.' : 'Có thể là đơn phát sinh chưa nhập DDH, hoặc ghi chú đổi hàng của đơn công.'}</p><div class="hang">${chon(p)}<button data-v="bops" data-id="${esc(p.id)}">Bỏ qua</button></div></div>`).join('') : '') +
+    ([...theo].map(([kh, Ls]) => {
+      const hien = S.loc.kho ? Ls.filter(canL) : Ls; if (!hien.length) return '';
+      const n = R('khach', chuan(kh))?.nguoi || '';
+      return `<div class="the ${hien.some(canL) ? 'can' : ''}"><div class="hang day"><h3>${esc(tenKH(kh))}</h3><label class="mo">Người giao <input data-c="nguoi" data-id="${esc(chuan(kh))}" id="n_${esc(chuan(kh))}" value="${esc(n)}" style="width:110px"></label></div>${hien.map(L => { const id = 'd_' + L.k.replace(/\W/g, '_'); return `<div class="dong"><div><b>${esc(L.hang)}</b><div class="mo">Đặt ${vn(L.dat)} ${esc(L.dvt)}${L.gc ? ' · ' + esc(L.gc) : ''}${L.nguoi && L.nguoi !== n ? ' · ' + esc(L.nguoi) + ' giao' : ''}${L.di === null ? ' · chưa đọc' : L.theoDat ? ' · lấy theo số đặt' : ''}</div></div><button class="di" data-v="di" data-id="${esc(L.k)}" id="${id}_b" aria-pressed="${L.di === true}">${L.di ? 'Đã đi' : 'Chưa đi'}</button><input inputmode="decimal" data-c="sl" data-id="${esc(L.k)}" id="${id}" aria-label="Số cân ${esc(L.hang)}" value="${L.di && L.sl != null ? vn(L.sl) : ''}">${canL(L) ? `<div class="lydo hang day"><span>${esc(L.ly)}</span><button data-v="dungkho" data-id="${esc(L.k)}">${L.di ? `Đúng, ${vn(L.sl)}` : 'Đúng, chưa đi'}</button></div>` : ''}</div>`; }).join('')}</div>`;
+    }).join('') || (K.canKho ? '' : `<p class="mo">Không còn chỗ nào cần xem. Bấm nút trên để xem toàn bộ đơn.</p>`));
+}
+function veBB() {
+  const ds = K.bbs.filter(x => !S.loc.bb || x.t.can);
+  return taiLen('bb', 'Thêm ảnh biên bản') + locNut('bb', K.canBB) + (ds.map(x => {
+    const { b, t } = x, i = esc(x.id), ma = 'b_' + x.id.replace(/\W/g, '_');
+    return `<article class="the ${t.can ? 'can' : ''}"><div class="bb">${nutAnh(b.anh, 'biên bản')}<div><div class="hang day"><h3>${esc(t.o ? tenKH(t.o.kh) : b.khach || 'Chưa rõ khách')}</h3><span class="mo">${esc(t.o ? t.o.id : b.soAI)}</span></div>
+${t.ly.length ? `<div class="lydo">${t.ly.map(l => `<p>${esc(l)}</p>`).join('')}${t.goiY && !b.xn ? `<button data-v="goiy" data-id="${i}">Dùng ${vn(t.goiY.sl)}</button>` : ''}</div>` : ''}
+${`<select data-c="don" data-id="${i}" id="${ma}_s" style="width:100%"><option value="">Chọn đơn…</option>${S.don.filter(o => !o.koBB).map(o => `<option value="${esc(o.id)}" ${t.o === o ? 'selected' : ''}>${esc(tenKH(o.kh))} · ${laCong(o) ? 'công' : 'tư'} ${esc(o.id.slice(-3))} · ${esc(o.dong.map(d => d.hang).join(', ').slice(0, 50))}</option>`).join('')}</select>`}</div></div>
+${t.dong.map(r => `<div class="dong"><div><b>${esc(r.hang)}</b><div class="mo">Đặt ${vn(r.dat)} ${esc(r.dvt)}${r.viet ? ` · viết "${esc(r.viet)}"` : ''}</div></div><span class="mo">Nhận</span><input inputmode="decimal" data-c="nhan" data-id="${i}" data-j="${r.j}" id="${ma}_${r.j}" aria-label="Khách nhận ${esc(r.hang)}" value="${r.nhan == null ? '' : vn(r.nhan)}"></div>`).join('')}
+<div class="hang day" style="margin-top:10px">${`<label>Khách ký <select data-c="ky" data-id="${i}" id="${ma}_k">${[['co', 'Đã ký'], ['khong', 'Chưa ký'], ['khongthay', 'Ảnh không thấy']].map(([v, n]) => `<option value="${v}" ${b.ky === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`}<span class="hang"><button data-v="doclai" data-id="${esc(b.anh)}" ${S.doc.has(b.anh) ? 'disabled' : ''}>${esc(S.doc.get(b.anh) || 'Đọc lại kỹ')}</button><button data-v="xoabb" data-id="${i}">${S.mo.has(x.id) ? 'Bấm lần nữa để xoá' : 'Xoá'}</button>${t.can && t.o && !x.trung ? `<button class="chinh" data-v="xnbb" data-id="${i}">Đúng rồi</button>` : ''}</span></div></article>`;
+  }).join('') || `<p class="mo">${K.bbs.length ? 'Không còn biên bản nào cần xem. Bấm nút trên để xem tất cả.' : 'Chưa có biên bản nào.'}</p>`);
+}
+function veKQ() {
+  const bang = (t, a, mau) => a.length ? `<h2>${t} (${a.length})</h2><div class="kq tieude"><span>Khách, mặt hàng</span><span>Kho đi</span><span>Nhận</span><span>Lệch</span></div>` + a.map(x => `<div class="kq"><span><b>${esc(tenKH(x.L.kh))}</b> – ${esc(x.L.hang)}<span class="mo">${x.L.nguoi ? ' · ' + esc(x.L.nguoi) : ''}</span>${x.ly ? `<span class="mo" style="display:block">${esc(x.ly)}</span>` : ''}</span><span>${x.L.di === false ? 'chưa đi' : vn(x.L.sl) + (x.L.theoDat ? '<span class="mo" style="display:block">số đặt</span>' : '')}</span><span>${vn(x.nhan)}</span><span class="${mau}">${x.d == null ? (x.vi ? `<button data-v="tab" data-id="${x.vi}" style="padding:4px 8px">Xem</button>` : '–') : (x.d > 0 ? '+' : x.d < 0 ? '−' : '') + vn(Math.abs(x.d))}</span></div>`).join('') : '';
+  const xemBB = K.xem.filter(x => x.nhan != null || x.vi === 'bb'), xemKho = K.xem.filter(x => !xemBB.includes(x));
+  const g = new Map(); K.thieuBB.forEach(x => g.set(x.nguoi, [...(g.get(x.nguoi) || []), x]));
+  if (!S.don.length) return `<p>${S.tai ? 'Đang tải đơn…' : 'Chưa có đơn cho ngày này. Hãy chọn ngày khác.'}</p>`;
+  if (S.tin === null) S.tin = taoTin(S.ngay, K, S.nhom);
+  const khongAnh = S.nhom !== 'cong' && !R.all('trang').length;
+  return (khongAnh ? '<p class="lydo">Chưa có ảnh đơn tổng. Vào mục Đơn tổng để tải ảnh trước, nếu không đơn tư chưa so được.</p>' : '') +
+    bang('Hụt ký', K.hut, 'do') + bang('Chờ bạn duyệt', xemBB, '') + bang('Khách có nhận nhưng đơn tổng chưa gạch', K.quenGach, 'do') + bang('Dư ký', K.du, 'xanh') + bang('Đơn công: biên bản chênh so với số đặt', K.chenh, 'do') +
+    (K.thieuBB.length ? `<h2>Thiếu biên bản (${K.thieuBB.length})</h2>` + [...g].sort((a, b) => !a[0] - !b[0]).map(([n, a]) => `<details class="the"><summary>${esc(n || 'Chưa ghi người giao')}: ${a.length} tờ</summary>${a.map(x => `<div class="hang day" style="border-top:1px solid var(--vien);padding:6px 0"><span><b>${esc(tenKH(x.o.kh))}</b> <span class="mo">${esc(x.o.id)} · ${esc(x.sau.join(', '))}</span></span><button data-v="bo" data-id="${esc(x.o.id)}">Không cần</button></div>`).join('')}</details>`).join('') : '') +
+    (K.thieuKy.length ? `<h2>Chưa có chữ ký khách (${K.thieuKy.length})</h2>` + K.thieuKy.map(x => `<p><b>${esc(tenKH(x.o.kh))}</b> <span class="mo">${esc(x.o.id)} · ${x.chac ? 'để trống ô ký' : 'ảnh không thấy chỗ ký'}</span></p>`).join('') : '') +
+    `<h2>Tin nhắn gửi nhóm</h2>${K.xem.length + K.canBB ? `<p class="lydo">Còn ${K.canKho + K.canBB} chỗ chưa duyệt. Các dòng chưa duyệt không đưa vào phần hụt/dư.</p>` : ''}<textarea id="tin" aria-label="Tin nhắn">${esc(S.tin)}</textarea><div class="hang" style="margin-top:8px"><button class="chinh" data-v="chep">Chép tin nhắn</button><button data-v="taolai">Tạo lại</button></div>` +
+    `<details><summary>Khớp (${K.khop.length}), chưa đi (${K.chuaDi.length}), chờ tờ còn lại (${K.cho.length}), cần xem ở đơn tổng (${xemKho.length})</summary>${bang('Khớp', K.khop, 'xanh')}${bang('Chưa đi', K.chuaDi, '')}${bang('Chờ tờ biên bản còn lại', K.cho, '')}${bang('Cần xem ở đơn tổng', xemKho, '')}</details>`;
+}
+/* ==================== THAO TÁC ==================== */
+const suaKho = (k, sua) => luu([{ loai: 'kho', id: k, json: { ...(R('kho', k) || {}), sua } }]), suaBB = (id, o) => luu([{ loai: 'bb', id, json: { ...R('bb', id), ...o } }]);
+async function moAnh(id) {
+  const im = $('#xemanh'); im.removeAttribute('src'); im.style.transform = ''; im.dataset.g = 0; im.dataset.t = 1; $('#xem').hidden = false;
+  try { if (!S.anh.has(id)) S.anh.set(id, DEMO ? id : 'data:image/jpeg;base64,' + (await goi('anh', { id })).b64); im.src = S.anh.get(id); } catch (e) { $('#xem').hidden = true; bao('Không mở được ảnh: ' + e.message); }
+}
+const quay = () => { const d = $('#xemanh'); d.style.transform = `rotate(${d.dataset.g}deg) scale(${d.dataset.t})`; };
+document.addEventListener('click', async e => {
+  const n = e.target.closest('[data-v]'); if (!n) return; const id = n.dataset.id, L = K?.lines.find(x => x.k === id);
+  const v = {
+    nhom() { S.nhom = id; S.tin = null; ve(); }, tab() { S.tab = id; ve(); scrollTo(0, $('nav').offsetTop); }, loc() { S.loc[id] = !S.loc[id]; ve(); }, xemanh() { moAnh(id); }, dongxem() { $('#xem').hidden = true; },
+    xoay() { const d = $('#xemanh').dataset; d.g = (+d.g + 90) % 360; quay(); }, to() { const d = $('#xemanh').dataset; d.t = +d.t >= 3 ? 1 : +d.t + 1; quay(); },
+    di() { suaKho(id, L.di ? { di: false, sl: 0 } : { di: true, sl: L.sl || L.dat }); }, dungkho() { suaKho(id, { di: L.di, sl: L.sl }); },
+    bops() { luu([{ loai: 'ps', id, json: { ...R('ps', id), bo: true } }]); }, xnbb() { suaBB(id, { xn: true, so: K.bbs.find(x => x.id === id).t.o.id }); },
+    goiy() { const x = K.bbs.find(y => y.id === id); suaBB(id, { sua: { ...x.b.sua, [x.t.goiY.j]: x.t.goiY.sl } }); },
+    xoabb() { if (S.mo.has(id)) { S.mo.delete(id); luu([{ loai: 'bb', id, json: null }]); } else { S.mo.add(id); ve(); } },
+    xoatrang() { if (S.mo.has(id)) { S.mo.delete(id); xoaTrang(id); } else { S.mo.add(id); ve(); } },
+    bo() { luu([{ loai: 'bo', id, json: { bo: true } }]); bao('Đã bỏ khỏi danh sách thiếu biên bản'); },
+    thulai() { const x = S.viec.find(y => y.id === id); x.tt = 'cho'; x.loi = ''; x.ngay = S.ngay; ve(); chayAnh(); }, boviec() { S.viec = S.viec.filter(y => y.id !== id); ve(); },
+    doclai() { docLai(id); }, taolai() { S.tin = null; ve(); }, datlai() { nho.ghi('demo1', ''); taiNgay(); },
+    async chep() { const t = $('#tin'); try { await navigator.clipboard.writeText(t.value); bao('Đã chép, dán vào nhóm Zalo'); } catch { t.select(); bao('Bấm Ctrl+C để chép'); } }
+  }[n.dataset.v]; if (v) v();
+});
+document.addEventListener('change', e => {
+  const t = e.target, id = t.dataset.id;
+  if (t.dataset.f) { themAnh(t.dataset.f, t.files); t.value = ''; return; }
+  if (t.id === 'ngay') { if (t.value) { S.ngay = t.value; taiNgay(); } return; }
+  const n = so(t.value);
+  ({ sl() { if (n == null) { bao('Hãy nhập số, ví dụ 9,85'); ve(); } else suaKho(id, { di: n > 0, sl: n }); },
+    nhan() { if (n == null) { bao('Hãy nhập số, ví dụ 9,85'); ve(); } else suaBB(id, { sua: { ...R('bb', id).sua, [t.dataset.j]: n } }); },
+    nguoi() { luu([{ loai: 'khach', id, json: { ...(R('khach', id) || {}), nguoi: t.value.trim(), tay: true } }]); }, ky() { suaBB(id, { ky: t.value }); },
+    don() { suaBB(id, { so: t.value, sua: null, xn: false }); }, ghep() { if (t.value) luu([{ loai: 'ps', id, json: { ...R('ps', id), ghep: t.value } }]); } })[t.dataset.c]?.();
+});
+document.addEventListener('input', e => { if (e.target.id === 'tin') S.tin = e.target.value; });
+document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'vao') { nho.ghi('ten', $('#v_ten').value.trim()); nho.ghi('pin', $('#v_pin').value.trim()); taiNgay(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#xem').hidden = true; });
+if (DEMO || (CONFIG.API_URL && nho.doc('pin'))) taiNgay(); else ve();
+}
+</script>
+</body>
+</html>
