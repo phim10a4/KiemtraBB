@@ -40,7 +40,7 @@ button{cursor:pointer;font-weight:600}.chinh{background:var(--nut);color:#fff;bo
 #duoi{display:none}
 #bao{position:fixed;left:16px;right:16px;bottom:24px;max-width:560px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;z-index:40;font-weight:600}
 @media(max-width:860px){
-#t_tk{display:none!important}#khung{display:block}#ben{position:fixed;inset:auto 0 0;height:auto;z-index:10;padding:0;background:var(--the);color:var(--ink);border-top:1px solid var(--vien)}#ben .hieu,#ben .cn{display:none}
+#t_tk,#t_hd{display:none!important}#khung{display:block}#ben{position:fixed;inset:auto 0 0;height:auto;z-index:10;padding:0;background:var(--the);color:var(--ink);border-top:1px solid var(--vien)}#ben .hieu,#ben .cn{display:none}
 #tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:0}#tabs button{position:relative;flex-direction:column;justify-content:center;gap:2px;min-height:62px;padding:6px 2px;font-size:13px;font-weight:600;color:var(--mo);border-radius:0;text-align:center}
 #tabs button[aria-selected=true]{background:none;color:var(--chu);box-shadow:inset 0 3px var(--chu)}.dem{position:absolute;top:4px;left:calc(50% + 6px);margin:0;padding:0 6px;font-size:13px}
 #than{padding:0 16px 96px;gap:12px}#dau{background:var(--thanh);color:#fff;margin:0 -16px;padding:14px 16px}#dau h1{font-size:20px}#dau input[type=date]{background:none;color:#fff;border-color:#5d8c81;color-scheme:dark}
@@ -81,6 +81,8 @@ div.chon{display:flex;flex-wrap:wrap;gap:8px}.chon button{min-height:52px;min-wi
 .cuoi{display:flex;gap:8px}.cuoi .chinh{flex:1;min-height:52px}.nghi{background:var(--vangbg);border-radius:10px;padding:10px 12px;display:grid;gap:8px}
 .bang{width:100%;border-collapse:collapse}.bang th{font-size:13px;font-weight:500;color:var(--mo);text-align:right;padding:6px}.bang td{padding:9px 6px;border-top:1px solid var(--vien);text-align:right}.bang :first-child{text-align:left}.cuon{overflow-x:auto}
 #tktom{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#tktom b{display:block;font-size:28px;font-weight:700;line-height:1.15}.chidt{display:none}
+.buocs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.buoc{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px;min-height:64px}.buoc i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bbg);color:var(--b);font-style:normal;font-weight:700}.buoc small{display:block;font-size:13px;font-weight:400;color:var(--mo)}.buoc.nay{border:2px solid var(--nut)}.buoc.nay i{background:var(--nut);color:var(--the)}.hd{margin:12px 0 0;padding-left:22px;display:grid;gap:6px}
+summary{cursor:pointer;font-size:17px;padding:2px 0}details[open]>summary{margin-bottom:10px}.hdb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);margin:0}.hdb dt{font-weight:600;padding:9px 12px 9px 0;border-top:1px solid var(--vien)}.hdb dd{margin:0;padding:9px 0;border-top:1px solid var(--vien)}ul.hd{margin:0}.hd button{min-height:36px;padding:2px 12px;font-size:14px;margin-left:4px}
 #hinhnut{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}#hinhnut button{min-height:40px;padding:0 12px;font-size:14px}.anhk{position:relative}
 .nr{display:grid;grid-template-columns:86px minmax(0,1fr) 74px;gap:10px;align-items:center;width:100%;border:0;background:none;padding:4px 0;text-align:left;font-weight:400}.nr span:last-child{text-align:right}
 @media(max-width:1100px){.dv{grid-template-columns:minmax(0,1fr)}#hinh{height:38vh}}
@@ -94,7 +96,7 @@ div.chon{display:flex;flex-wrap:wrap;gap:8px}.chon button{min-height:52px;min-wi
 textarea{width:100%;min-height:360px;line-height:1.45}.vao{max-width:400px;margin:12vh auto;display:grid;gap:12px}.vao input{width:100%}
 summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0}
 @media(max-width:1100px){.hai,.tachct{grid-template-columns:minmax(0,1fr)}#ct{position:fixed;inset:0;z-index:20;max-height:none;border-radius:0;top:0}}
-@media(max-width:860px){#tktom{grid-template-columns:repeat(2,minmax(0,1fr))}#tktom b{font-size:24px}.chidt{display:block}[data-tab=duyet] #nut,[data-tab=duyet] #nhom{display:none}.dv{gap:10px}.dv .the{padding:12px}.dv .hoi{gap:10px}.chon button{min-height:48px;min-width:64px}.cuoi{position:sticky;bottom:70px;background:var(--the);padding:8px 0;z-index:3}.bang{font-size:15px}.loc{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px}.loc button{flex:none}.tachct #bang .r{grid-template-columns:minmax(0,1fr) auto}#tomtat{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#tomtat button{padding:10px 14px}#tomtat b{font-size:30px}#tomtat .v{grid-column:1/-1;display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:10px;align-items:center}
+@media(max-width:860px){#tktom{grid-template-columns:repeat(2,minmax(0,1fr))}#tktom b{font-size:24px}.chidt{display:block}.buocs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.buoc{padding:8px;gap:8px}[data-tab=duyet] #nut,[data-tab=duyet] #nhom{display:none}.dv{gap:10px}.dv .the{padding:12px}.dv .hoi{gap:10px}.chon button{min-height:48px;min-width:64px}.cuoi{position:sticky;bottom:70px;background:var(--the);padding:8px 0;z-index:3}.bang{font-size:15px}.loc{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px}.loc button{flex:none}.tachct #bang .r{grid-template-columns:minmax(0,1fr) auto}#tomtat{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#tomtat button{padding:10px 14px}#tomtat b{font-size:30px}#tomtat .v{grid-column:1/-1;display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:10px;align-items:center}
 .r,.gon .r{grid-template-columns:minmax(0,1fr) auto;padding:10px 0}.r.dt{display:none}.r>:nth-child(2),.r>:nth-child(3),.r>:nth-child(4),.r>:nth-child(5),.gon .r>:nth-child(5){display:none}.r>:nth-child(6),.gon .r>:nth-child(6){display:inline-block}.r .ph{display:block}.r .mt{display:none}.bb{grid-template-columns:76px minmax(0,1fr)}.bb>button{height:104px}}
 </style>
 <main id="chinh"></main>
@@ -106,7 +108,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0}
 <script>
 /* ==================== CẤU HÌNH ==================== */
 const CONFIG = {
-  PHIEN_BAN: '2026.12.29.10',         // đổi số này mỗi lần đẩy bản mới
+  PHIEN_BAN: '2026.12.29.11',         // đổi số này mỗi lần đẩy bản mới
   API_URL: 'https://script.google.com/macros/s/AKfycbxwcMnwveRzQRG__3xnyoiJYHCUzdpGyOXU91mJWi1sogihoI_Jom0TOAYmULbQXJgVVg/exec',                       // dán link Ứng dụng web Apps Script (kết thúc bằng /exec)
   /* Dung sai cân: chỉ báo khi lệch TỪ kg trở lên VÀ QUÁ phanTram % khối lượng.
      Ví dụ 1%: đi 1kg thiếu 0,2 thì báo; đi 100kg thiếu 1 thì bỏ qua. Hàng đếm (quả, con, gói) lệch từ khac là báo. */
@@ -177,6 +179,16 @@ function timGhep(ps, lines, coDau) {
   });
   return hay;
 }
+/* Tên nhân viên giao: AI hay đọc sai dấu (Đỏ thành Đô, Tuấn thành Tuân), nên đưa về đúng tên trong danh sách */
+let NV = { ds: [], la: {} };                             // ds: tên đúng; la: tên lạ -> tên đúng
+function chuanNV(t) {
+  t = String(t || '').trim(); if (!t || !NV.ds.length) return t;
+  const bang = (x, y) => x.normalize('NFC').toLowerCase() === y.normalize('NFC').toLowerCase(), dung = NV.ds.find(n => bang(n, t)); if (dung) return dung;
+  if (NV.la[chuan(t)]) return NV.la[chuan(t)];
+  const mot = a => a.length === 1 ? a[0] : null, k = chuan(t);
+  return mot(NV.ds.filter(n => chuan(n) === k)) || (k.length >= 4 && mot(NV.ds.filter(n => chuan(n)[0] === k[0] && lech(chuan(n), k) === 1))) || t;
+}
+const laNV = t => !t || !NV.ds.length || NV.ds.includes(t);
 /* Trạng thái đi hàng của từng dòng */
 function tinhKho(don, R) {
   const lines = gomDong(don), dau = new Map();
@@ -199,7 +211,7 @@ function tinhKho(don, R) {
   const theoKH = new Map(); lines.forEach(L => theoKH.set(L.kh, [...(theoKH.get(L.kh) || []), L]));
   lines.forEach(L => {
     const r = dau.get(L.k), K = R('khach', chuan(L.kh)) || {}, ca = theoKH.get(L.kh);
-    L.nguoi = (r && r.nguoi) || K.nguoi || ''; L.gc = (r && r.gc) || ''; L.tay = r && r.tay; L.di = null; L.sl = null; L.ly = '';
+    L.nguoi = chuanNV((r && r.nguoi) || K.nguoi || ''); L.gc = (r && r.gc) || ''; L.tay = r && r.tay; L.di = null; L.sl = null; L.ly = '';
     if (r && r.sua) { L.di = r.sua.di; L.sl = r.sua.di ? r.sua.sl : 0; L.nguoiSua = true; return; }
     if (laCong(L)) {                                     // đơn công không có đơn tổng: so với số đặt
       L.di = true; L.sl = tron(L.dat + (r && r.cong || 0)); L.theoDat = true; return;
@@ -217,11 +229,11 @@ function tinhKho(don, R) {
     if (!L.di && !L.ly && !K.chot && r.trang) {              // chỗ dễ sót nét gạch: bắt người xem lại chứ không im lặng coi là chưa đi
       const coDi = ca.some(x => coGach(dau.get(x.k)));
       if (K.gt && coDi) L.ly = 'Tên khách bị gạch, mặt hàng khác có gạch, riêng dòng này không thấy gạch';
-      else if (!K.gt && !coDi && K.nguoi && L === ca[0]) { L.ly = `Có ghi người giao "${K.nguoi}" nhưng không thấy gạch tên khách hay mặt hàng nào. Hỏi chung cho ${ca.length} mặt hàng của khách này`; L.lyKh = true; }
+      else if (!K.gt && !coDi && K.nguoi && L === ca[0]) { L.ly = `Có ghi người giao "${chuanNV(K.nguoi)}" nhưng không thấy gạch tên khách hay mặt hàng nào. Hỏi chung cho ${ca.length} mặt hàng của khách này`; L.lyKh = true; }
     }
     if (/tra|bam|hu |thieu/.test(chuan(L.gc) + ' ') && L.di) L.ly = [L.ly, `Ghi chú: ${L.gc}`].filter(Boolean).join('. ');
   });
-  const phatSinh = ps1.filter(p => p.gach).map(p => { const o = don.find(o => giongTen(p.khach, o.kh.replace(/^z\./i, '')) >= .6); return { p, nhan: null, d: null, L: { k: 'ps|' + p.id, kh: p.khach, hang: p.hang || p.goc, sl: so(p.sv), dvt: p.dvt || 'kg', nhom: o ? o.nhom : 'tu', don: [], nguoi: p.nguoi || '', di: true } }; });
+  const phatSinh = ps1.filter(p => p.gach).map(p => { const o = don.find(o => giongTen(p.khach, o.kh.replace(/^z\./i, '')) >= .6); return { p, nhan: null, d: null, L: { k: 'ps|' + p.id, kh: p.khach, hang: p.hang || p.goc, sl: so(p.sv), dvt: p.dvt || 'kg', nhom: o ? o.nhom : 'tu', don: [], nguoi: chuanNV(p.nguoi), di: true } }; });
   return { lines, psRoi: roi, phatSinh };
 }
 /* Biên bản -> đơn hàng */
@@ -386,8 +398,8 @@ function congTK(ngays) {                                 // [{ngay, tk}] -> số
   ngays.forEach(({ ngay, tk }) => {
     if (tk.kho === 0) T.khongKho++; T.nop += tk.don[0] + tk.don[2]; T.don += tk.don[1] + tk.don[3]; T.ky += tk.ky; T.can += tk.can; T.khop += tk.khop;
     const N = t => { const k = chuan(t); if (!ng.has(k)) ng.set(k, { ten: t, nop: 0, thieu: 0, ky: 0, hut: 0, kg: 0, tien: 0 }); return ng.get(k); };
-    tk.nguoi.forEach(([t, a, b, c]) => { const x = N(t); x.nop += a; x.thieu += b; x.ky += c; });
-    tk.hut.forEach(([k, hang, di, nhan, d, dvt, nguoi, gia, cong]) => {
+    tk.nguoi.forEach(([t, a, b, c]) => { t = chuanNV(t); const x = N(t); x.nop += a; x.thieu += b; x.ky += c; });
+    tk.hut.forEach(([k, hang, di, nhan, d, dvt, nguoi, gia, cong]) => { nguoi = chuanNV(nguoi);
       const tien = Math.abs(d) * gia, kg = chuan(dvt) === 'kg' ? Math.abs(d) : 0, x = N(nguoi), y = kh.get(chuan(k)) || { ten: k, hut: 0, kg: 0, tien: 0 };
       T.hut.push({ ngay, kh: k, hang, di, nhan, d, dvt, nguoi, tien, cong }); T.kg += kg; T.tien += tien;
       x.hut++; x.kg += kg; x.tien += tien; y.hut++; y.kg += kg; y.tien += tien; kh.set(chuan(k), y);
@@ -492,7 +504,21 @@ async function dayLuu() {
   dangLuu = false; dayLuu();
 }
 addEventListener('beforeunload', e => { if (cho.size || dangLuu || S.viec.some(v => !v.loi)) e.preventDefault(); });
+const NGAY_NV = '2000-01-01';                             // ô cất danh sách nhân viên, không thuộc ngày giao nào
+let daTaiNV = false;
+async function taiNV() {
+  try { const c = JSON.parse(nho.doc('nv') || 'null'); if (c && c.ds) NV = c; } catch { }
+  if (DEMO) { if (!NV.ds.length) NV = { ds: ['Đỏ', 'Tú', 'Tuấn', 'Quang', 'Sang', 'Bảo'], la: {} }; return; }
+  if (daTaiNV) return;
+  try { const j = (await goi('tongket', { tu: NGAY_NV, den: NGAY_NV })).tk[NGAY_NV]; daTaiNV = true; if (j && j.ds) { NV = { ds: j.ds, la: j.la || {} }; nho.ghi('nv', JSON.stringify(NV)); if (!S.tai) ve(); } } catch { }
+}
+async function luuNV(moi) {
+  if (!DEMO && !daTaiNV) { await taiNV(); if (!daTaiNV) return bao('Chưa tải được danh sách nhân viên từ máy chủ, thử lại sau', 6000); }
+  const cu = NV; NV = moi(NV); nho.ghi('nv', JSON.stringify(NV)); S.tin = null; ve(); if (DEMO) return;
+  try { await goi('luu', { ngay: NGAY_NV, recs: [{ loai: 'tk', id: 'tk', json: NV }] }); bao('Đã lưu danh sách nhân viên'); } catch (e) { NV = cu; nho.ghi('nv', JSON.stringify(NV)); ve(); bao('Chưa lưu được danh sách: ' + e.message, 7000); }
+}
 async function taiNgay() {
+  taiNV();
   const l = ++luot; S.recs = new Map(); S.don = []; S.tin = null; S.tai = true; S.loi = ''; S.ct = null; S.moNg = ''; S.lich = []; S.sau = new Set(); ve();
   try {
     if (DEMO) { S.don = DEMO.don; let c = nho.doc('demo1'); S.recs = new Map(c ? JSON.parse(c) : DEMO.recs); }
@@ -656,6 +682,7 @@ const DAN_KHO = soDong => ['QUY TẮC BẮT BUỘC (thay cho mọi quy tắc kh�
   '- so_viet: SỐ CÂN HOÀN CHỈNH sau khi kho ghi tay, viết đủ cả phần nguyên. In 10 bị gạch, viết 9,85 bên cạnh: "9,85". In 20 bị gạch, viết thêm ",7" sát sau: "20,7". In 8, viết thêm ",0": "8,0". Không có chữ số viết tay thì null, kể cả khi số in bị gạch. Chữ OK không phải số.',
   '- Số cân thường chỉ lệch số in vài phần trăm. Nếu đọc ra số lệch xa thì nhìn lại xem có nhầm nét phẩy thành số 1, hay nhầm 4 với 9 không; nhìn lại vẫn thế thì chép đúng cái nhìn thấy.',
   '- Không thêm dấu phẩy hay dấu cộng vào đầu so_viet.',
+  ...(NV.ds.length ? ['- nguoi_giao: nhân viên giao hàng chỉ gồm: ' + NV.ds.join(', ') + '. Chữ viết tay gần giống tên nào thì ghi đúng tên đó, đúng dấu. Không giống tên nào thì chép như thấy.'] : []),
   '- viet_them: luôn điền hang và so_viet nếu trong câu có. khach: gach_ten = true khi có nét bút gạch qua tên khách ở ảnh đầu, xét kỹ từng khách có ghi tên người giao bên cạnh.',
   '- gach_hang: có nét BÚT gạch ngang, đánh dấu tích hoặc gạch chéo qua tên hàng của chính dòng đó, kể cả nét chỉ gạch một phần hoặc hơi lệch xuống chân chữ. gach_so: có nét bút gạch chéo hoặc ngang qua số in.',
   '- ghi_chu: chỉ chữ VIẾT TAY. Chữ in ở cột ghi chú (GIAO 7H, SIZE...) thì bỏ qua, để null.',
@@ -763,7 +790,8 @@ const ONG = {
   duyet: ['Duyệt', ic('<path d="M4 12l5 5L20 6"/>')],
   anh: ['Ảnh đã tải', ic('<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3"/>')],
   tin: ['Tin nhắn', ic('<path d="M4 5h16v11H9l-5 4z"/>')],
-  tk: ['Tổng kết', ic('<path d="M5 20V10M12 20V4M19 20v-7"/>')]
+  tk: ['Tổng kết', ic('<path d="M5 20V10M12 20V4M19 20v-7"/>')],
+  hd: ['Hướng dẫn', ic('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.4M12 16.5v.1"/>')]
 };
 /* nhóm kết quả: [tên bộ lọc, chữ trên dòng, màu] */
 const LOC = {
@@ -791,23 +819,61 @@ function ve() {
   $('#viec').innerHTML = S.viec.length ? `<div class="the"><b>${S.viec.filter(v => v.tt !== 'loi').length} ảnh đang chờ đọc</b>${S.viec.map(v => `<div class="hang day dongviec"><span>${esc(v.file.name)}: ${v.tt === 'loi' ? `<span class="do">${esc(v.loi)}</span>` : v.tt === 'chay' ? esc(v.ghi || 'đang đọc…') : 'đang chờ'}</span>${v.tt === 'loi' ? `<span class="hang"><button data-v="thulai" data-id="${v.id}">Thử lại</button><button data-v="boviec" data-id="${v.id}">Bỏ</button></span>` : ''}</div>`).join('')}</div>` : '';
   $('#tabs').innerHTML = Object.entries(ONG).map(([k, [t, i]]) => { const n = k === 'duyet' ? K.canKho + K.canBB : 0; return `<button role="tab" id="t_${k}" aria-selected="${S.tab === k || (k === 'anh' && /^(kho|bb)$/.test(S.tab))}" data-v="tab" data-id="${k}">${i}<span>${t}</span>${n ? `<span class="dem">${n}</span>` : ''}</button>`; }).join('');
   $('#nhom').innerHTML = [['tat', 'Tất cả'], ['tu', 'Đơn tư'], ['cong', 'Đơn công']].map(([k, t]) => `<button id="nh_${k}" data-v="nhom" data-id="${k}" aria-pressed="${S.nhom === k}">${t}</button>`).join('');
-  $('#chinh').innerHTML = !S.don.length && !/^(kho|bb|tk)$/.test(S.tab) ? `<div class="the">${S.tai ? 'Đang tải đơn…' : S.loi ? 'Bấm Tải lại ở trên để lấy danh sách đơn.' : 'Chưa có đơn cho ngày này. Hãy chọn ngày khác.'}</div>` : { tong: veTong, duyet: veDuyet, doi: veDoi, kho: veKho, bb: veBB, tin: veTin, tk: veTK }[S.tab]();
-  $('#nhom').hidden = S.tab === 'tk'; document.body.dataset.tab = S.tab; if (S.tab === 'duyet') veAnhDuyet(); if ($('#bcanh')) veAnhBC(); henTK();
+  $('#chinh').innerHTML = !S.don.length && !/^(kho|bb|tk|hd)$/.test(S.tab) ? `<div class="the">${S.tai ? 'Đang tải đơn…' : S.loi ? 'Bấm Tải lại ở trên để lấy danh sách đơn.' : 'Chưa có đơn cho ngày này. Hãy chọn ngày khác.'}</div>` : { tong: veTong, duyet: veDuyet, doi: veDoi, kho: veKho, bb: veBB, tin: veTin, tk: veTK, hd: veHD }[S.tab]();
+  $('#nhom').hidden = S.tab === 'tk' || S.tab === 'hd'; document.body.dataset.tab = S.tab; if (S.tab === 'duyet') veAnhDuyet(); if ($('#bcanh')) veAnhBC(); henTK();
   if ($('#ct')) $('#ct').scrollTop = ct;
   document.body.style.overflow = $('#ct') && matchMedia('(max-width:1100px)').matches ? 'hidden' : '';
   if (f) document.getElementById(f)?.focus({ preventScroll: true });
 }
 /* ---- Tổng quan ---- */
 const nhacAnh = () => S.nhom !== 'cong' && !R.all('trang').length ? '<div class="lydo" style="margin:0">Chưa có ảnh đơn tổng. Bấm Tải đơn tổng trước, nếu không đơn tư chưa so được.</div>' : '';
+/* Bốn bước trong ngày: bước đang cần làm được tô đậm */
+function viecHomNay() {
+  const tr = R.all('trang').length, bb = R.all('bb').length, can = K.canKho + K.canBB, coTu = S.nhom !== 'cong' && S.don.some(o => !laCong(o) && !o.koBB);
+  const b = coTu && !tr ? 1 : !bb ? 2 : can ? 3 : 4, o = (n, t, phu, nut) => `<button ${nut} class="buoc ${n === b ? 'nay' : ''}" ${n === b ? 'aria-current="step"' : ''}><i>${n < b ? '✓' : n}</i><span><b>${t}</b><small>${phu}</small></span></button>`;
+  return `<section class="the"><div class="hang day" style="margin-bottom:10px"><h2 style="margin:0">Việc cần làm</h2><button data-v="tab" data-id="hd" class="${nho.doc('dahd') ? '' : 'chinh'}">Hướng dẫn</button></div><div class="buocs">
+${o(1, 'Tải đơn tổng', tr ? `${tr} trang` : 'Chụp đủ mọi trang', 'data-v="mofile" data-id="kho"')}${o(2, 'Tải biên bản', bb ? `${bb} tờ, về thêm thì tải thêm` : 'Tờ khách đã ký', 'data-v="mofile" data-id="bb"')}${o(3, 'Duyệt', can ? `Còn ${can} chỗ` : 'Không còn chỗ nào', 'data-v="tab" data-id="duyet"')}${o(4, 'Gửi nhóm Zalo', 'Tin nhắn và ảnh báo cáo', 'data-v="tab" data-id="tin"')}</div>
+${nho.doc('dahd') ? '' : '<p class="mo" style="margin:10px 0 0">Lần đầu dùng? Bấm Hướng dẫn, đọc mất khoảng 3 phút.</p>'}</section>`;
+}
+/* ---- Hướng dẫn cho nhân viên sale ---- */
+function veHD() {
+  nho.ghi('dahd', '1');
+  const nut = (t, v, id) => `<button data-v="${v}" data-id="${id}">${t}</button>`, muc = (t, d, mo) => `<details class="the" ${mo ? 'open' : ''}><summary><b>${t}</b></summary>${d}</details>`, bang = a => `<dl class="hdb">${a.map(([x, y]) => `<dt>${x}</dt><dd>${y}</dd>`).join('')}</dl>`;
+  return `<section class="the"><h2>Mỗi ngày làm 5 việc</h2><ol class="hd">
+<li><b>Chọn ngày giao</b> ở đầu trang. Đây là ngày giao hàng, không phải ngày bạn đang ngồi làm.</li>
+<li><b>Tải đơn tổng</b> sau khi kho đã gạch và ghi số cân. Chụp đủ mọi trang. ${nut('Tải đơn tổng', 'mofile', 'kho')}</li>
+<li><b>Tải biên bản</b> khách đã ký. Về tới đâu tải tới đó, chọn nhiều ảnh một lần. ${nut('Tải biên bản', 'mofile', 'bb')}</li>
+<li><b>Duyệt</b> những chỗ app chưa chắc, tới khi hết số vàng. ${nut('Mở Duyệt', 'tab', 'duyet')}</li>
+<li><b>Gửi nhóm Zalo</b> ảnh báo cáo và tin nhắc. ${nut('Mở Tin nhắn', 'tab', 'tin')}</li></ol>
+<p class="mo">Hôm sau tờ nộp bù: chọn lại ngày giao cũ rồi tải thêm, app tự tính lại. Đơn công không có đơn tổng, chỉ cần tải biên bản.</p></section>
+${muc('Chụp ảnh cho dễ đọc', `<ul class="hd"><li>Đặt giấy phẳng, chụp thẳng từ trên xuống, đủ bốn góc.</li><li>Đơn tổng: mỗi ảnh một trang, không để trang khác đè lên bảng.</li><li>Biên bản: thấy rõ số đơn, bảng hàng và <b>chỗ khách ký</b>. Tốt nhất mỗi ảnh một tờ, đừng xếp chồng che chữ ký.</li><li>Ảnh mờ hoặc tối thì chụp lại, đừng tải lên.</li></ul>`, 1)}
+${muc('Duyệt: app hỏi gì thì làm gì', `<p>Bên cạnh là ảnh gốc, khung vàng chỉ đúng dòng đang hỏi. <b>Luôn nhìn ảnh rồi mới bấm.</b></p>${bang([
+    ['Đơn tổng ghi bao nhiêu?', 'Bấm số đúng với chữ kho viết. Không có số đúng thì gõ vào ô Số khác. Không có nét gạch thì bấm Không đi.'],
+    ['Biên bản ghi bao nhiêu?', 'Bấm số khách ký nhận, tức số viết tay sau khi sửa. Khách không sửa thì lấy số in.'],
+    ['Trên giấy có chữ ký khách không?', 'Có chữ ký, Chưa ký, hoặc Ảnh không thấy. Hai lựa chọn sau sẽ được nhắc trên nhóm.'],
+    ['Tờ này của đơn nào?', 'Số đơn bị che. Chọn đơn đúng khách và đúng hàng.'],
+    ['Có ghi người giao nhưng không thấy gạch', 'Nhìn tên khách trên ảnh. Tên bị gạch thì bấm Cả khách này đi hết.'],
+    ['Kho viết thêm', 'Sửa lại khách, mặt hàng, số lượng cho đúng, rồi bấm Phát sinh, đã giao. Chỉ là lời nhắn thì bấm bỏ qua.']])}<p>Không chắc thì bấm <b>Để sau</b> và hỏi kho. Bấm nhầm thì bấm <b>Hoàn tác</b>. Xem lại chỗ đã duyệt: vào Đối chiếu, chọn nhóm Đã duyệt.</p><p>Màu <span class="nk">Đơn tổng</span> là số kho ghi, màu <span class="nb">Biên bản</span> là số khách ký nhận.</p>`, 1)}
+${muc('Hiểu kết quả', bang([['Hụt ký', 'Khách ký nhận ít hơn số kho đi. Cần hỏi người giao và khách.'], ['Dư ký', 'Khách ký nhiều hơn số kho đi. Xem lại số kho ghi.'], ['Hỏi lại kho', 'Khách có ký nhận mà đơn tổng chưa gạch.'], ['Thiếu biên bản', 'Hàng đã đi, tờ chưa nộp.'], ['Phát sinh', 'Đã giao nhưng DDH chưa có đơn. Cần nhập đơn và in biên bản.'], ['Chưa đi', 'Kho không gạch. Bình thường, app không nhắc.']]) + `<p class="mo">Hàng tính kg chỉ báo khi lệch từ ${vn(CONFIG.NGUONG.kg)}kg trở lên và quá ${vn(CONFIG.NGUONG.phanTram)}% khối lượng.</p>`)}
+${muc('Kho ghi trên đơn tổng thế nào', '<ul class="hd"><li>Gạch tên hàng là đã đi. Gạch mà không ghi số là đi đúng số đặt.</li><li>Cân khác số in thì viết đủ số bên cạnh, ví dụ 9,85.</li><li>Gạch tên khách mà không gạch món nào là đi hết.</li><li>Khách có hai đơn cùng món thì ghi một số cân gộp cũng được, app tự cộng các tờ biên bản.</li><li>Tên người giao viết cạnh tên khách, rõ dấu.</li><li>Hàng thêm thì viết đủ khách, tên hàng, số cân.</li></ul>')}
+${muc('Khi gặp trục trặc', bang([['Chưa có danh sách đơn', 'Bấm Tải lại. Vẫn không có thì kiểm tra ngày giao.'], ['Hết lượt đọc', 'App tự thử lại. Nếu vẫn báo hết lượt trong ngày thì để hôm sau tải tiếp, việc khác vẫn làm được.'], ['Đọc sai cả trang', 'Vào Ảnh đã tải, bấm Đọc lại. Vẫn sai thì chụp lại rồi tải ảnh mới.'], ['Tải nhầm ảnh', 'Vào Ảnh đã tải, bấm Xoá dưới ảnh đó.'], ['Sai tên người giao', 'Cuối trang Tổng quan có danh sách nhân viên, thêm tên đúng vào đó.'], ['Báo chưa lưu được', 'Giữ nguyên trang, app tự lưu lại khi có mạng.'], ['App báo có bản mới', 'Bấm Kiểm tra cập nhật ở góc dưới.']]) + '<p class="mo">Ảnh tự xoá sau 7 ngày, số liệu thì giữ lại. Hãy duyệt xong trong tuần.</p>')}`;
+}
+/* Danh sách nhân viên giao hàng */
+function theNV() {
+  const la = [...new Set([...K.lines.map(L => L.nguoi), ...K.phatSinh.map(x => x.L.nguoi)])].filter(t => t && !laNV(t));
+  return `<section class="the" id="nv"><h2>Nhân viên giao hàng</h2><p class="mo">AI đọc sai dấu thì app tự đổi về tên trong danh sách này. Áp dụng cho cả ngày cũ và mọi máy.</p><div class="chon">${NV.ds.map(t => `<button data-v="xoanv" data-id="${esc(t)}" aria-label="Xoá ${esc(t)}">${esc(t)} <span class="mo">×</span></button>`).join('') || '<span class="mo">Chưa có tên nào.</span>'}</div>
+<div class="hang" style="margin-top:10px"><input id="nv_moi" placeholder="Thêm tên, cách nhau dấu phẩy" aria-label="Thêm tên nhân viên" style="flex:1;min-width:180px"><button class="chinh" data-v="themnv">Thêm</button></div>
+${NV.ds.length && la.length ? `<div class="nghi" style="margin-top:10px"><b>Tên lạ trong ngày này là ai?</b>${la.map(t => `<label class="hang"><span style="min-width:80px">${esc(t)}</span><select data-c="lanv" data-id="${esc(t)}" id="la_${esc(chuan(t))}"><option value="">Chọn…</option>${NV.ds.map(n => `<option>${esc(n)}</option>`).join('')}</select></label>`).join('')}</div>` : ''}</section>`;
+}
 function veTong() {
   const T = K.tienDo, nh = S.nhom === 'tat' ? ['tu', 'cong'] : [S.nhom], tg = i => nh.reduce((a, k) => a + T[k][i], 0), o = (k, n, t, c = '') => `<button data-v="xemloc" data-id="${k}" id="k_${k}" class="${n ? c : ''}"><b>${n}</b>${t}</button>`;
   const thanh = (t, [co, tong]) => `<span>${t}</span><div class="ray"><i style="width:${tong ? co / tong * 100 : 0}%"></i></div><span>${co} / ${tong}</span>`;
   const lech = [...K.hut, ...K.chenh, ...K.quenGach, ...[...K.du].sort((a, b) => b.d - a.d)], ng = K.nguoiGiao, max = Math.max(1, ...ng.filter(x => x.ten).map(x => x.thieu.length));
   const hut = S.nhom === 'cong' ? o('chenh', K.chenh.length, 'Chênh số đặt', 'd') : o('hut', K.hut.length, 'Hụt ký', 'd');
-  return nhacAnh() + `<section class="the"><div class="hang day" style="margin-bottom:12px"><h2 style="margin:0">${S.nhom !== 'cong' && thieuKho(K) ? CHUA_KHO : `Biên bản đã về ${tg(0)} trên ${tg(1)} đơn đã đi`}</h2><span class="mo">${nh.reduce((a, k) => a + T.chuaDi[k], 0)} đơn chưa đi</span></div><div class="tien">${S.nhom !== 'cong' ? thanh('Đơn tư', T.tu) : ''}${S.nhom !== 'tu' ? thanh('Đơn công', T.cong) : ''}</div></section>
+  return nhacAnh() + viecHomNay() + `<section class="the"><div class="hang day" style="margin-bottom:12px"><h2 style="margin:0">${S.nhom !== 'cong' && thieuKho(K) ? CHUA_KHO : `Biên bản đã về ${tg(0)} trên ${tg(1)} đơn đã đi`}</h2><span class="mo">${nh.reduce((a, k) => a + T.chuaDi[k], 0)} đơn chưa đi</span></div><div class="tien">${S.nhom !== 'cong' ? thanh('Đơn tư', T.tu) : ''}${S.nhom !== 'tu' ? thanh('Đơn công', T.cong) : ''}</div></section>
 <section id="tomtat" aria-label="Việc cần xử lý">${hut}${S.nhom === 'cong' ? o('khop', K.khop.length, 'Khớp') : o('du', K.du.length, 'Dư ký')}${o('thieuBB', K.thieuBB.length, 'Thiếu biên bản')}${o('thieuKy', K.thieuKy.length, 'Chưa có chữ ký')}${`<button data-v="tab" data-id="duyet" id="k_duyet" class="${K.canKho + K.canBB ? 'v' : ''}"><b>${K.canKho + K.canBB}</b>Chỗ cần duyệt</button>`}</section>
 <div class="hai"><section class="the gon"><h2 style="margin:0">Lệch cần xử lý</h2><p class="mo" style="margin:2px 0 8px">Bỏ qua lệch dưới ${vn(CONFIG.NGUONG.kg)}kg hoặc trong ${vn(CONFIG.NGUONG.phanTram)}% khối lượng</p>${lech.length ? dauBang + lech.slice(0, 7).map(x => dongBang(x, K.hut.includes(x) ? 'hut' : K.du.includes(x) ? 'du' : K.chenh.includes(x) ? 'chenh' : 'quenGach')).join('') + (lech.length > 7 ? `<button data-v="xemloc" data-id="tat" style="margin-top:10px">Xem đủ ${lech.length} dòng</button>` : '') : '<p class="mo">Chưa có dòng nào lệch.</p>'}</section>
-<section class="the"><div class="hang day" style="margin-bottom:8px"><h2 style="margin:0">Ai còn thiếu biên bản</h2><button class="chinh" data-v="nhacchung" id="nhacchung">Chép tin nhắc cả nhóm</button><button data-v="tab" data-id="tin">Ảnh báo cáo</button></div>${ng.length ? ng.map(x => { const id = x.ten || (x.cong ? 'Đơn công' : '?'), mo = S.moNg === id; return `<button class="ng" data-v="mong" data-id="${esc(id)}" id="ng_${esc(chuan(id))}" aria-expanded="${mo}"><b>${esc(x.ten || (x.cong ? 'Đơn công' : 'Chưa ghi'))}</b><i style="width:${x.ten ? Math.max(4, x.thieu.length / max * 100) : 100}%;${x.ten ? '' : 'background:var(--ray)'}"></i><b>${x.thieu.length}</b></button>${mo ? `<div class="con">${x.ten ? `<p class="mo">Đã nộp ${x.daNop.length} trên ${x.daNop.length + x.thieu.length} tờ</p><button class="chinh" data-v="nhac" data-id="${esc(id)}" style="width:100%;margin-bottom:8px">Chép tin nhắc ${esc(x.ten)}</button>` : x.cong ? '<p class="mo">Đơn công không theo dõi người giao, tin nhắc gom chung một dòng.</p>' : '<p class="mo">Điền tên người giao để app chia đúng người.</p>'}${x.thieu.map(z => `<div class="hang day"><span><b>${esc(tenKH(z.o.kh))}</b> <span class="mo">${esc(z.o.id)}</span></span><span class="hang">${x.ten || x.cong ? '' : `<input data-c="nguoi" data-id="${esc(chuan(z.o.kh))}" id="ngg_${esc(z.o.id)}" placeholder="Người giao" aria-label="Người giao ${esc(tenKH(z.o.kh))}" style="width:120px">`}<button data-v="bo" data-id="${esc(z.o.id)}">Không cần</button></span></div>`).join('')}</div>` : ''}`; }).join('') : '<p class="mo">Không ai còn thiếu.</p>'}</section></div><button class="chidt" data-v="tab" data-id="tk">Xem tổng kết tuần, tháng</button>`;
+<section class="the"><div class="hang day" style="margin-bottom:8px"><h2 style="margin:0">Ai còn thiếu biên bản</h2><button class="chinh" data-v="nhacchung" id="nhacchung">Chép tin nhắc cả nhóm</button><button data-v="tab" data-id="tin">Ảnh báo cáo</button></div>${ng.length ? ng.map(x => { const id = x.ten || (x.cong ? 'Đơn công' : '?'), mo = S.moNg === id; return `<button class="ng" data-v="mong" data-id="${esc(id)}" id="ng_${esc(chuan(id))}" aria-expanded="${mo}"><b>${esc(x.ten || (x.cong ? 'Đơn công' : 'Chưa ghi'))}</b><i style="width:${x.ten ? Math.max(4, x.thieu.length / max * 100) : 100}%;${x.ten ? '' : 'background:var(--ray)'}"></i><b>${x.thieu.length}</b></button>${mo ? `<div class="con">${x.ten ? `<p class="mo">Đã nộp ${x.daNop.length} trên ${x.daNop.length + x.thieu.length} tờ</p><button class="chinh" data-v="nhac" data-id="${esc(id)}" style="width:100%;margin-bottom:8px">Chép tin nhắc ${esc(x.ten)}</button>` : x.cong ? '<p class="mo">Đơn công không theo dõi người giao, tin nhắc gom chung một dòng.</p>' : '<p class="mo">Điền tên người giao để app chia đúng người.</p>'}${x.thieu.map(z => `<div class="hang day"><span><b>${esc(tenKH(z.o.kh))}</b> <span class="mo">${esc(z.o.id)}</span></span><span class="hang">${x.ten || x.cong ? '' : `<input data-c="nguoi" data-id="${esc(chuan(z.o.kh))}" id="ngg_${esc(z.o.id)}" placeholder="Người giao" aria-label="Người giao ${esc(tenKH(z.o.kh))}" style="width:120px">`}<button data-v="bo" data-id="${esc(z.o.id)}">Không cần</button></span></div>`).join('')}</div>` : ''}`; }).join('') : '<p class="mo">Không ai còn thiếu.</p>'}</section></div>${theNV()}<button class="chidt" data-v="tab" data-id="tk">Xem tổng kết tuần, tháng</button>`;
 }
 /* ---- Đối chiếu: bảng lọc + chi tiết ---- */
 const dauBang = '<div class="r dt"><span>Khách, mặt hàng</span><span>Người giao</span><span><i class="nk" style="font-style:normal">Đơn tổng</i></span><span><i class="nb" style="font-style:normal">Biên bản</i></span><span>Lệch</span><span>Trạng thái</span></div>';
@@ -844,7 +910,7 @@ function veCT() {
 /* ---- Thẻ dùng chung ---- */
 const canL = L => L.ly && !L.nguoiSua;
 function theKho(kh, Ls, ten) {
-  const id0 = chuan(kh), n = R('khach', id0)?.nguoi || '';
+  const id0 = chuan(kh), n = chuanNV(R('khach', id0)?.nguoi);
   return `<div class="the ${Ls.some(canL) ? 'can' : ''}"><div class="hang day"><h3>${esc(ten || tenKH(kh))}</h3><label class="mo">Người giao <input data-c="nguoi" data-id="${esc(id0)}" id="n_${esc(id0)}" value="${esc(n)}" style="width:110px"></label></div>${Ls.map(L => { const id = 'd_' + L.k.replace(/\W/g, '_'); return `<div class="dong"><div><b>${esc(L.hang)}</b><div class="mo">Đặt ${vn(L.dat)} ${esc(L.dvt)}${L.gc ? ' · ' + esc(L.gc) : ''}${L.nguoi && L.nguoi !== n ? ' · ' + esc(L.nguoi) + ' giao' : ''}${L.di === null ? ' · chưa đọc' : L.theoDat ? ' · lấy theo số đặt' : ''}</div></div><button class="di" data-v="di" data-id="${esc(L.k)}" id="${id}_b" aria-pressed="${L.di === true}">${L.di ? 'Đã đi' : 'Chưa đi'}</button><input inputmode="decimal" data-c="sl" data-id="${esc(L.k)}" id="${id}" aria-label="Số cân ${esc(L.hang)}" value="${L.di && L.sl != null ? vn(L.sl) : ''}">${canL(L) ? `<div class="lydo hang day"><span>${esc(L.ly)}</span><button data-v="dungkho" data-id="${esc(L.k)}">${L.di ? `Đúng, ${vn(L.sl)}` : 'Đúng, chưa đi'}</button></div>` : ''}</div>`; }).join('')}</div>`;
 }
 const nutKy = x => { const k = x.b.ky, xn = x.b.xn || x.b.kyOk, i = esc(x.id); return `<div class="${k !== 'co' && !xn ? 'nghi' : ''}" style="display:grid;gap:8px"><b>${k === 'co' ? 'Khách đã ký' : xn ? (k === 'khong' ? 'Đã duyệt: chưa ký, sẽ nhắc đem ký lại' : 'Đã duyệt: ảnh không thấy, sẽ nhắc chụp lại') : 'Trên giấy có chữ ký khách không?'}</b><div class="chon ky">${[['co', 'Có chữ ký'], ['khong', 'Chưa ký'], ['khongthay', 'Ảnh không thấy']].map(([v, t]) => `<button data-v="ky" data-ky="${v}" data-id="${i}" aria-pressed="${k === v && (xn || v === 'co')}" class="${k === v && (xn || v === 'co') ? 'goi' : ''}">${t}</button>`).join('')}</div></div>`; };
@@ -1116,6 +1182,9 @@ document.addEventListener('click', async e => {
     async nhac() { const x = K.nguoiGiao.find(z => z.ten === id); if (!await chepChu(tinNhac(S.ngay, x, K), `Đã chép tin nhắc ${id}, dán vào Zalo`)) { S.tin = tinNhac(S.ngay, x, K); S.tab = 'tin'; ve(); $('#tin').select(); bao('Trình duyệt chặn chép tự động, hãy chép đoạn đang chọn'); } }, loc() { S.loc[id] = !S.loc[id]; ve(); }, xemanh() { moAnh(id); }, dongxem() { $('#xem').hidden = true; },
     xoay() { const d = $('#xemanh').dataset; d.g = (+d.g + 90) % 360; quay(); }, to() { const d = $('#xemanh').dataset; d.t = +d.t >= 3 ? 1 : +d.t + 1; quay(); },
     di() { suaKho(id, L.di ? { di: false, sl: 0 } : { di: true, sl: L.sl || L.dat }); }, dungkho() { suaKho(id, { di: L.di, sl: L.sl }); },
+    mofile() { $('#f_' + id).click(); },
+    themnv() { const a = $('#nv_moi').value.split(/[,;\n]+/).map(x => x.trim().normalize('NFC')).filter(Boolean); if (!a.length) return; luuNV(n => ({ ...n, ds: [...new Set([...n.ds, ...a])] })); },
+    xoanv() { if (!S.mo.has('nv' + id)) { S.mo.add('nv' + id); return bao(`Bấm lần nữa để xoá ${id} khỏi danh sách`); } S.mo.delete('nv' + id); luuNV(n => ({ ds: n.ds.filter(x => x !== id), la: Object.fromEntries(Object.entries(n.la).filter(([, v]) => v !== id)) })); },
     pschua() { const i = hienTai().id; luu([{ loai: 'ps', id: i, json: { ...R('ps', i), ps: true, gach: false, tay: true } }]); bao('Đã ghi: phát sinh, chưa giao', 6000, NUT_HT); }, suaps() { luu([{ loai: 'ps', id, json: { ...R('ps', id), ps: false } }]); S.tab = 'duyet'; S.sau = new Set(hangDuyet().map(m => m.khoa).filter(k => k !== 'ps' + id)); ve(); }, bops() { luu([{ loai: 'ps', id, json: { ...R('ps', id), bo: true } }]); }, boduyet() { const b = R('bb', id); suaBB(id, { xn: false, slOk: false, kyOk: false, sua: null, ky: b.kyAI || b.ky }); bao('Đã bỏ duyệt, trở về số AI đọc', 8000, NUT_HT); }, bokho() { suaKho(id, null); bao('Đã trở về số AI đọc', 8000, NUT_HT); }, xnbb() { duyetRoiTiep(() => xnSL(K.bbs.find(x => x.id === id))); }, ky() { const x = K.bbs.find(x => x.id === id), k = nut.dataset.ky; duyetRoiTiep(() => suaBB(id, x.t.can ? { ky: k, kyOk: true, kyAI: x.b.kyAI || x.b.ky } : { ky: k, kyAI: x.b.kyAI || x.b.ky, xn: true, so: x.t.o.id })); },
     goiy() { const x = K.bbs.find(y => y.id === id); suaBB(id, { sua: { ...x.b.sua, [x.t.goiY.j]: x.t.goiY.sl } }); },
     xoabb() { if (S.mo.has(id)) { S.mo.delete(id); luu([{ loai: 'bb', id, json: null }]); } else { S.mo.add(id); ve(); } },
@@ -1135,12 +1204,12 @@ document.addEventListener('change', e => {
   ({ dohet() { S.doHet = t.checked; S.sau = new Set(); ve(); }, muc() { nho.ghi('t_' + id, t.checked ? '1' : ''); S.tin = null; ve(); }, sl() { if (n == null) { bao('Hãy nhập số, ví dụ 9,85'); ve(); } else suaKho(id, { di: n > 0, sl: n }); },
     nhan() { if (n == null) { bao('Hãy nhập số, ví dụ 9,85'); ve(); } else suaBB(id, { sua: { ...R('bb', id).sua, [t.dataset.j]: n } }); },
     nguoi() { luu([{ loai: 'khach', id, json: { ...(R('khach', id) || {}), nguoi: t.value.trim(), tay: true } }]); },
-    don() { suaBB(id, { so: t.value, sua: null, xn: false, slOk: false }); }, psk() { luu([{ loai: 'ps', id, json: { ...R('ps', id), khach: t.value.trim(), tay: true } }]); }, psh() { luu([{ loai: 'ps', id, json: { ...R('ps', id), hang: t.value.trim(), tay: true } }]); }, pss() { luu([{ loai: 'ps', id, json: { ...R('ps', id), sv: t.value.trim(), tay: true } }]); }, ghep() { if (t.value) luu([{ loai: 'ps', id, json: { ...R('ps', id), ghep: t.value } }]); } })[t.dataset.c]?.();
+    don() { suaBB(id, { so: t.value, sua: null, xn: false, slOk: false }); }, lanv() { if (t.value) luuNV(n => ({ ...n, la: { ...n.la, [chuan(id)]: t.value } })); }, psk() { luu([{ loai: 'ps', id, json: { ...R('ps', id), khach: t.value.trim(), tay: true } }]); }, psh() { luu([{ loai: 'ps', id, json: { ...R('ps', id), hang: t.value.trim(), tay: true } }]); }, pss() { luu([{ loai: 'ps', id, json: { ...R('ps', id), sv: t.value.trim(), tay: true } }]); }, ghep() { if (t.value) luu([{ loai: 'ps', id, json: { ...R('ps', id), ghep: t.value } }]); } })[t.dataset.c]?.();
 });
 document.addEventListener('focusin', e => { const a = e.target.dataset?.hop; if (a && S.tab === 'duyet') { S.hop = JSON.parse(a); veAnhDuyet(); } });
 document.addEventListener('input', e => { if (e.target.id === 'tin') S.tin = e.target.value; if (e.target.id === 'tim') { S.tim = e.target.value; $('#bang').innerHTML = bangDoi(); } });
 document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'vao') { nho.ghi('ten', $('#v_ten').value.trim()); nho.ghi('pin', $('#v_pin').value.trim()); taiNgay(); } });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && S.tab === 'duyet' && !e.target.closest('button,select,a') && $('#dongy')) { e.preventDefault(); if (e.target.matches('input') && e.target.value !== e.target.defaultValue) e.target.blur(); else dongY(); return; } if (e.key !== 'Escape') return; if (!$('#xem').hidden) $('#xem').hidden = true; else if (S.ct) { S.ct = null; ve(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nv_moi') { e.preventDefault(); return $('[data-v=themnv]').click(); } if (e.key === 'Enter' && S.tab === 'duyet' && !e.target.closest('button,select,a') && $('#dongy')) { e.preventDefault(); if (e.target.matches('input') && e.target.value !== e.target.defaultValue) e.target.blur(); else dongY(); return; } if (e.key !== 'Escape') return; if (!$('#xem').hidden) $('#xem').hidden = true; else if (S.ct) { S.ct = null; ve(); } });
 document.querySelectorAll('.pban').forEach(n => n.textContent = 'Phiên bản ' + CONFIG.PHIEN_BAN); kiemCapNhat(true);
 document.addEventListener('visibilitychange', () => document.hidden || kiemCapNhat(true));
 if (DEMO || (CONFIG.API_URL && nho.doc('pin'))) taiNgay(); else ve();
