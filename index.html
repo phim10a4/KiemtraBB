@@ -106,7 +106,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0}
 <script>
 /* ==================== CẤU HÌNH ==================== */
 const CONFIG = {
-  PHIEN_BAN: '2026.12.29.6',         // đổi số này mỗi lần đẩy bản mới
+  PHIEN_BAN: '2026.12.29.7',         // đổi số này mỗi lần đẩy bản mới
   API_URL: 'https://script.google.com/macros/s/AKfycbxwcMnwveRzQRG__3xnyoiJYHCUzdpGyOXU91mJWi1sogihoI_Jom0TOAYmULbQXJgVVg/exec',                       // dán link Ứng dụng web Apps Script (kết thúc bằng /exec)
   /* Dung sai cân: chỉ báo khi lệch TỪ kg trở lên VÀ QUÁ phanTram % khối lượng.
      Ví dụ 1%: đi 1kg thiếu 0,2 thì báo; đi 100kg thiếu 1 thì bỏ qua. Hàng đếm (quả, con, gói) lệch từ khac là báo. */
@@ -132,9 +132,9 @@ function so(s) {                                         // số kiểu Việt: 
 }
 /* Chữ viết tay -> số cân, có xét số đặt */
 function suySo(viet, dat) {
-  const s = String(viet ?? '').trim();
+  let s = String(viet ?? '').trim().replace(/\s*kg$/i, '').replace(/^[+,.\s]+(?=\d+[.,]\d)/, '').replace(/^\+\s*/, '');   // ",9,85" hay "+9,85" là 9,85
   if (s.includes('+')) { const p = s.split('+').map(so); return p.some(x => x == null) ? { sl: null, ly: `Không đọc được "${s}"` } : { sl: tron(p.reduce((a, b) => a + b)), ly: '' }; }
-  if (/^[.,]\d+$/.test(s) && dat) return { sl: tron(Math.floor(dat) + Number('0.' + s.slice(1))), ly: '' };
+  if (/^[.,]\d+$/.test(s) && dat) { const t = tron(Math.floor(dat) + Number('0.' + s.slice(1))); return { sl: t, ly: Number.isInteger(dat) && dat < 100 ? '' : `Đọc ra "${s}" bên cạnh số in ${vn(dat)}` }; }
   const v = so(s); if (v == null) return { sl: null, ly: `Không đọc được "${s}"` };
   if (!dat || Math.abs(v - dat) <= Math.max(0.5, dat * CONFIG.LECH_NGHI)) return { sl: v, ly: '' };
   const p1 = s.match(/^1[.,]?(\d{1,2})$/);                        // số in 20, viết thêm ",7": dấu phẩy hay bị đọc thành số 1
@@ -404,6 +404,34 @@ function donGan(b, don) {                                // vài đơn giống n
     return { o, d: Math.max(giong(b.khach, o.ten), giong(b.noi, tenKH(o.kh)), giong(b.khach, tenKH(o.kh))) + 1.5 * h };
   }).filter(x => x.d > 0.3).sort((a, b) => b.d - a.d).slice(0, 4).map(x => x.o);
 }
+/* Ghép các dòng in trên đơn tổng với DDH. Trên giấy mỗi khách là một khối liền, hàng xếp theo ABC,
+   nên cả chuỗi tên hàng + số in + tên khách cho biết khối nào của ai, kể cả khi tên khách bị gạch kín. */
+function ghepIn(rows, lines) {                           // rows: [{ten, sl, khach}] -> chỉ số dòng DDH hoặc -1
+  const khoi = new Map(); lines.forEach((L, i) => { const k = chuan(L.kh); khoi.set(k, [...(khoi.get(k) || []), i]); });
+  khoi.forEach(v => v.sort((a, b) => chuan(lines[a].hang) < chuan(lines[b].hang) ? -1 : 1));
+  const ten = [...khoi.keys()], n = rows.length, dK = new Map(), dT = new Map();
+  const nho2 = (m, k, f) => { if (!m.has(k)) m.set(k, f()); return m.get(k); };
+  const dDong = (r, i) => nho2(dK, r + '|' + i, () => { const L = lines[i], R = rows[r], a = chuan(R.ten), b = chuan(L.hang), g = !a ? .3 : a === b ? 1 : Math.max(giong(a, b), 1 - lech(a, b) / Math.max(a.length, b.length)); if (g < .6) return -9;
+    const s = R.sl == null ? 0 : Math.abs(R.sl - L.dat) < .01 ? 2 : L.don.length > 1 && R.sl < L.dat ? 0 : -2; return g * 3 - 1 + s; });
+  const dKhach = (r, k) => nho2(dT, r + '|' + k, () => { const t = rows[r].khach; return t ? (Math.max(giongTen(t, k), 1 - lech(chuan(t), k.replace(/^z /, '')) / Math.max(chuan(t).length, k.length)) - .4) * 2 : 0; });
+  let tia = Array.from({ length: n + 1 }, () => []); tia[0].push({ d: 0, dung: '', ra: [] });
+  for (let r = 0; r < n; r++) {
+    const t = tia[r].sort((a, b) => b.d - a.d).slice(0, 60); tia[r] = [];
+    for (const s of t) {
+      tia[r + 1].push({ d: s.d - 1.5, dung: s.dung, ra: [...s.ra, -1] });     // dòng không thuộc đơn nào
+      ten.forEach((k, ki) => {
+        if (s.dung.includes('|' + ki + '|')) return; const ds = khoi.get(k);
+        const di = (p, q, d, ra) => {                                            // p: dòng trong khối, q: dòng trên giấy
+          if (ra.length) { const thieu = (ds.length - ra.length) * (r === 0 || q === n ? .3 : 1.2); tia[q].push({ d: s.d + d - thieu, dung: s.dung + '|' + ki + '|', ra: [...s.ra, ...ra] }); }
+          if (q >= n || p >= ds.length) return;
+          for (let j = p; j < ds.length && j <= p + (ra.length || r > 0 ? 2 : 9); j++) { const e = dDong(q, ds[j]); if (e > -2) di(j + 1, q + 1, d + e + dKhach(q, k), [...ra, ds[j]]); }
+        };
+        di(0, r, 0, []);
+      });
+    }
+  }
+  const hay = tia[n].sort((a, b) => b.d - a.d)[0]; return hay ? hay.ra : rows.map(() => -1);
+}
 /*HET_LUAT*/
 </script>
 <script>
@@ -613,22 +641,39 @@ async function chiaDai(b64) {
     return { manh, hop };
   } catch (e) { console.warn('Không nắn được trang', e); return null; }
 }
+const DAN_KHO = soDong => ['QUY TẮC BẮT BUỘC (thay cho mọi quy tắc khác trái với nó):',
+  '- Ảnh đầu là cả trang: chỉ dùng cho khach và viet_them. Các ảnh sau là trang đó đã nắn thẳng, cắt thành dải phóng to; lề vàng ghi SỐ DÒNG 1 đến ' + soDong + ', giữa hai vạch đen là một dòng của bảng.',
+  '- dong: đi lần lượt từng số dòng ở lề vàng, mỗi số dòng đúng một phần tử, luôn điền so. Dòng trống hoặc không phải dòng hàng: ten_in = null, i = -1.',
+  '- ten_in, sl_in, khach_in: chép chữ IN của chính dòng đó, dù bị nét bút gạch đè lên. khach_in là tên ở ô khách gộp trùm qua dòng đó, chép như in, đừng đoán theo tên hàng. Hai số Đơn 1, Đơn 2 trong một dòng: nối bằng +.',
+  '- so_viet: SỐ CÂN HOÀN CHỈNH sau khi kho ghi tay, viết đủ cả phần nguyên. In 10 bị gạch, viết 9,85 bên cạnh: "9,85". In 20 bị gạch, viết thêm ",7" sát sau: "20,7". In 8, viết thêm ",0": "8,0". Không có chữ số viết tay thì null, kể cả khi số in bị gạch. Chữ OK không phải số.',
+  '- Số cân thường chỉ lệch số in vài phần trăm. Nếu đọc ra số lệch xa thì nhìn lại xem có nhầm nét phẩy thành số 1, hay nhầm 4 với 9 không; nhìn lại vẫn thế thì chép đúng cái nhìn thấy.',
+  '- Không thêm dấu phẩy hay dấu cộng vào đầu so_viet.',
+  '- gach_hang: có nét BÚT gạch ngang qua tên hàng của chính dòng đó, kể cả nét chỉ gạch một phần hoặc hơi lệch xuống chân chữ. gach_so: có nét bút gạch chéo hoặc ngang qua số in.',
+  '- ghi_chu: chỉ chữ VIẾT TAY. Chữ in ở cột ghi chú (GIAO 7H, SIZE...) thì bỏ qua, để null.',
+  '- viet_them: chỉ chữ viết tay nằm ngoài bảng, hoặc hàng viết thêm chen vào bảng (ví dụ "+ Xương gà 5 → 4,9").'].join('\n');
 async function docTrang(b64, lines, ngay, ghi) {
   ghi('Đang nắn trang…'); await nghi(.05); const g = await chiaDai(b64); ghi('');
-  const r = await goiAI('docKho', { ngay, b64, manh: g ? g.manh : undefined, soDong: g ? g.hop.length : undefined, ds: lines.map((L, i) => ({ i, kh: L.kh, hang: L.hang, dat: L.dat })) }, ghi);
+  const r = await goiAI('docKho', { ngay, b64, manh: g ? g.manh : undefined, soDong: g ? g.hop.length : undefined, dan: g ? DAN_KHO(g.hop.length) : undefined, ds: [...lines.map((L, i) => ({ i, kh: L.kh, hang: L.hang, dat: L.dat })), ...(g ? [{ i: '\n' + DAN_KHO(g.hop.length) + '\n' }] : [])] }, ghi);
   r.khung = g && r.kq.dong.some(d => d.so) ? g.hop : null; return r;
 }
 /* Gemini trả số dòng + tên và số in trên giấy: soát lại xem có đúng mặt hàng không, gộp Đơn 1 với Đơn 2 */
 function soatDong(dong, lines, khung) {
+  const slIn = d => d.sl_in ? String(d.sl_in).split('+').map(so).reduce((a, b) => a == null || b == null ? null : tron(a + b), 0) : null;
+  if (khung) {
+    dong = dong.filter(d => d.ten_in).sort((a, b) => (a.so || 0) - (b.so || 0));
+    const gop = []; dong.forEach(d => { const c = gop[gop.length - 1]; if (c && chuan(c[0].ten_in) === chuan(d.ten_in) && c[0].i === d.i && d.i >= 0) c.push(d); else gop.push([d]); });
+    const kq = ghepIn(gop.map(g => ({ ten: g[0].ten_in, khach: g[0].khach_in, sl: g.map(slIn).reduce((a, b) => a == null || b == null ? null : tron(a + b), 0) })), lines);
+    dong = gop.flatMap((g, n) => g.map(d => ({ ...d, i: kq[n] })));
+  }
   const ra = new Map(), dung = new Set(dong.filter(d => lines[d.i] && (!d.ten_in || giong(d.ten_in, lines[d.i].hang) >= .5)).map(d => d.i));
   dong.forEach(d => {
-    let i = d.i, ly = ''; const si = d.sl_in ? String(d.sl_in).split('+').map(so).reduce((a, b) => a == null || b == null ? null : tron(a + b), 0) : null;
-    if (!lines[i] || (d.ten_in && giong(d.ten_in, lines[i].hang) < .5)) {
+    let i = d.i, ly = ''; const si = slIn(d); if (khung && i < 0) return;
+    if (!khung && (!lines[i] || (d.ten_in && giong(d.ten_in, lines[i].hang) < .5))) {
       const co = lines.map((L, j) => [L, j]).filter(([L, j]) => !dung.has(j) && giong(d.ten_in, L.hang) >= .8 && (!d.khach_in || giongTen(d.khach_in, tenKH(L.kh)) >= .5) && (si == null || Math.abs(L.dat - si) < .01));
       if (co.length === 1 && d.ten_in) i = co[0][1]; else if (!lines[i]) return; else ly = `Trên giấy in "${d.ten_in}", chưa chắc là dòng này`;
     }
     const L = lines[i], cu = ra.get(i), hop = khung && khung[d.so - 1] || null;
-    const x = { L, gh: !!d.gach_hang, gs: !!d.gach_so, sv: d.so_viet || '', gc: d.ghi_chu || '', nguoi: d.nguoi_giao || '', hop: hop || hopLe(d.hop), si: si != null && Math.abs(si - L.dat) > .01 ? si : null, ly };
+    const x = { L, gh: !!d.gach_hang, gs: !!d.gach_so, sv: d.so_viet || '', gc: khung && /^\s*(giao|phile|file|size|ep |dong |lam sach|nguyen)/.test(chuan(d.ghi_chu) + ' ') ? '' : d.ghi_chu || '', nguoi: d.nguoi_giao || '', hop: hop || hopLe(d.hop), si: si != null && Math.abs(si - L.dat) > .01 ? si : null, ly };
     if (cu) { cu.gh = cu.gh || x.gh; cu.gs = cu.gs || x.gs; cu.sv = cu.sv && x.sv && cu.sv !== x.sv ? cu.sv + '+' + x.sv : cu.sv || x.sv; cu.gc = cu.gc || x.gc; cu.nguoi = cu.nguoi || x.nguoi; cu.si = null; if (cu.hop?.length === 8 && x.hop?.length === 8) cu.hop = [...cu.hop.slice(0, 4), ...x.hop.slice(4)]; } else ra.set(i, x);
   });
   ra.forEach(x => { if (x.si != null && x.L.don.length > 1 && x.si < x.L.dat) x.si = null; });
@@ -657,7 +702,8 @@ async function docLaiTrang(id) {
 }
 function tuKho(r, lines, ten, dau, thay) {
   const ra = [{ loai: 'trang', id: r.anhId, json: { ten, h: dau } }], dong = soatDong(r.kq.dong, lines, r.khung), moi = new Set(dong.map(d => d.L.k));
-  if (r.khung) { const co = new Set(r.kq.dong.map(d => d.so)), a = Math.min(...co), z = Math.max(...co), sot = []; for (let n = a; n <= z; n++) if (!co.has(n) && r.khung[n - 1]) { const gan = [n - 1, n + 1].map(m => lines[r.kq.dong.find(d => d.so === m)?.i]?.k).filter(Boolean).map(k => chuan(lines.find(L => L.k === k).kh)); sot.push({ so: n, hop: r.khung[n - 1], gan }); } if (sot.length) ra[0].json.sot = sot; }
+  ra[0].json.model = r.model || ''; if (r.khung) ra[0].json.tho = r.kq.dong.map(d => [d.so, d.ten_in, d.sl_in, d.khach_in, d.so_viet, (d.gach_hang ? 1 : 0) + (d.gach_so ? 2 : 0), d.i]);
+  if (r.khung) { const co = new Set(r.kq.dong.map(d => d.so).filter(Boolean)), a = Math.min(...co), z = Math.max(...co), sot = []; for (let n = a; n <= z; n++) if (!co.has(n) && r.khung[n - 1]) { const gan = [n - 1, n + 1].map(m => lines[r.kq.dong.find(d => d.so === m)?.i]?.k).filter(Boolean).map(k => chuan(lines.find(L => L.k === k).kh)); sot.push({ so: n, hop: r.khung[n - 1], gan }); } if (sot.length) ra[0].json.sot = sot; }
   /* Chụp lại một trang đã tải: đa số mặt hàng trùng nhau -> thay bản đọc cũ, giữ số đã sửa tay */
   const cu = R.all('trang').filter(t => { const n = [...moi].filter(k => R('kho', k)?.trang === t.id).length; return t.id === thay || moi.size > 0 && n / moi.size >= 0.6; }).map(t => t.id);
   const psCu = R.all('ps').filter(p => cu.some(id => p.id.startsWith(id + '_')));
