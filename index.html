@@ -92,9 +92,11 @@ summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0}
 <script>
 /* ==================== CẤU HÌNH ==================== */
 const CONFIG = {
-  PHIEN_BAN: '2026.12.29.2',         // đổi số này mỗi lần đẩy bản mới
+  PHIEN_BAN: '2026.12.29.3',         // đổi số này mỗi lần đẩy bản mới
   API_URL: 'https://script.google.com/macros/s/AKfycbxwcMnwveRzQRG__3xnyoiJYHCUzdpGyOXU91mJWi1sogihoI_Jom0TOAYmULbQXJgVVg/exec',                       // dán link Ứng dụng web Apps Script (kết thúc bằng /exec)
-  NGUONG: { kg: 0.1, khac: 1 },      // lệch từ mức này trở lên thì báo
+  /* Dung sai cân: chỉ báo khi lệch TỪ kg trở lên VÀ QUÁ phanTram % khối lượng.
+     Ví dụ 1%: đi 1kg thiếu 0,2 thì báo; đi 100kg thiếu 1 thì bỏ qua. Hàng đếm (quả, con, gói) lệch từ khac là báo. */
+  NGUONG: { kg: 0.1, phanTram: 1, khac: 1 },
   LECH_NGHI: 0.15,                   // số cân lệch hơn 15% so với đặt thì bắt người xem lại
   ANH_MAX: 2200,                     // cạnh dài ảnh gửi AI (điểm ảnh)
   SONG_SONG: 2,                      // số ảnh đọc cùng lúc
@@ -253,6 +255,11 @@ function tinhBB(b, don, khoSl = () => null) {
   const lyKy = b.ky === 'khongthay' ? ['Ảnh không thấy chỗ ký nhận'] : [];
   return { o, dong, goiY, ly: [...lySL, ...lyKy], canSL: !b.xn && chanCa, can: !b.xn && lySL.length > 0 };
 }
+function vuotDungSai(d, khoiLuong, dvt) {
+  const N = CONFIG.NGUONG, a = Math.abs(d);
+  if (chuan(dvt) !== 'kg') return a >= N.khac - 1e-9;
+  return a >= N.kg - 1e-9 && a > Math.abs(khoiLuong) * N.phanTram / 100 + 1e-9;
+}
 function doiChieu(don, R) {
   const kho = tinhKho(don, R), tatBB = R.all('bb'), theoK = new Map(kho.lines.map(L => [L.k, L]));
   const khoSl = (o, e) => { const L = theoK.get(khoaDong(o.kh, e, o.nhom)); return L && L.di && !L.theoDat && L.don.length === 1 ? L.sl : null; };
@@ -279,8 +286,7 @@ function doiChieu(don, R) {
     if (L.di === null || L.ly || (L.di && L.sl == null)) return doan.xem.push({ ...x, vi: 'kho', ly: L.ly || 'Chưa đọc được trên đơn tổng' });
     if (!L.di) return (x.nhan > 0 ? doan.quenGach : doan.chuaDi).push(x);
     x.d = tron(x.nhan - L.sl);
-    const ng = chuan(L.dvt) === 'kg' ? CONFIG.NGUONG.kg : CONFIG.NGUONG.khac;
-    (Math.abs(x.d) < ng - 1e-9 ? doan.khop : L.theoDat ? doan.chenh : x.d < 0 ? doan.hut : doan.du).push(x);
+    (!vuotDungSai(x.d, L.sl, L.dvt) ? doan.khop : L.theoDat ? doan.chenh : x.d < 0 ? doan.hut : doan.du).push(x);
   });
   don.forEach(o => {
     if (o.koBB || R('bo', o.id)) return;
@@ -540,7 +546,7 @@ function veTong() {
   const hut = S.nhom === 'cong' ? o('chenh', K.chenh.length, 'Chênh số đặt', 'd') : o('hut', K.hut.length, 'Hụt ký', 'd');
   return nhacAnh() + `<section class="the"><div class="hang day" style="margin-bottom:12px"><h2 style="margin:0">Biên bản đã về ${tg(0)} trên ${tg(1)} đơn đã đi</h2><span class="mo">${nh.reduce((a, k) => a + T.chuaDi[k], 0)} đơn chưa đi</span></div><div class="tien">${S.nhom !== 'cong' ? thanh('Đơn tư', T.tu) : ''}${S.nhom !== 'tu' ? thanh('Đơn công', T.cong) : ''}</div></section>
 <section id="tomtat" aria-label="Việc cần xử lý">${hut}${S.nhom === 'cong' ? o('khop', K.khop.length, 'Khớp') : o('du', K.du.length, 'Dư ký')}${o('thieuBB', K.thieuBB.length, 'Thiếu biên bản')}${o('thieuKy', K.thieuKy.length, 'Chưa có chữ ký')}${o('duyet', K.canKho + K.canBB, 'Chỗ cần duyệt', 'v')}</section>
-<div class="hai"><section class="the gon"><h2>Lệch cần xử lý</h2>${lech.length ? dauBang + lech.slice(0, 7).map(x => dongBang(x, K.hut.includes(x) ? 'hut' : K.du.includes(x) ? 'du' : K.chenh.includes(x) ? 'chenh' : 'quenGach')).join('') + (lech.length > 7 ? `<button data-v="xemloc" data-id="tat" style="margin-top:10px">Xem đủ ${lech.length} dòng</button>` : '') : '<p class="mo">Chưa có dòng nào lệch.</p>'}</section>
+<div class="hai"><section class="the gon"><h2 style="margin:0">Lệch cần xử lý</h2><p class="mo" style="margin:2px 0 8px">Bỏ qua lệch dưới ${vn(CONFIG.NGUONG.kg)}kg hoặc trong ${vn(CONFIG.NGUONG.phanTram)}% khối lượng</p>${lech.length ? dauBang + lech.slice(0, 7).map(x => dongBang(x, K.hut.includes(x) ? 'hut' : K.du.includes(x) ? 'du' : K.chenh.includes(x) ? 'chenh' : 'quenGach')).join('') + (lech.length > 7 ? `<button data-v="xemloc" data-id="tat" style="margin-top:10px">Xem đủ ${lech.length} dòng</button>` : '') : '<p class="mo">Chưa có dòng nào lệch.</p>'}</section>
 <section class="the"><div class="hang day" style="margin-bottom:8px"><h2 style="margin:0">Ai còn thiếu biên bản</h2><button class="chinh" data-v="nhacchung" id="nhacchung">Chép tin nhắc cả nhóm</button></div>${ng.length ? ng.map(x => { const id = x.ten || '?', mo = S.moNg === id; return `<button class="ng" data-v="mong" data-id="${esc(id)}" id="ng_${esc(chuan(id))}" aria-expanded="${mo}"><b>${esc(x.ten || 'Chưa ghi')}</b><i style="width:${x.ten ? Math.max(4, x.thieu.length / max * 100) : 100}%;${x.ten ? '' : 'background:var(--ray)'}"></i><b>${x.thieu.length}</b></button>${mo ? `<div class="con">${x.ten ? `<p class="mo">Đã nộp ${x.daNop.length} trên ${x.daNop.length + x.thieu.length} tờ</p><button class="chinh" data-v="nhac" data-id="${esc(id)}" style="width:100%;margin-bottom:8px">Chép tin nhắc ${esc(x.ten)}</button>` : '<p class="mo">Điền tên người giao để app chia đúng người.</p>'}${x.thieu.map(z => `<div class="hang day"><span><b>${esc(tenKH(z.o.kh))}</b> <span class="mo">${esc(z.o.id)}</span></span><span class="hang">${x.ten ? '' : `<input data-c="nguoi" data-id="${esc(chuan(z.o.kh))}" id="ngg_${esc(z.o.id)}" placeholder="Người giao" aria-label="Người giao ${esc(tenKH(z.o.kh))}" style="width:120px">`}<button data-v="bo" data-id="${esc(z.o.id)}">Không cần</button></span></div>`).join('')}</div>` : ''}`; }).join('') : '<p class="mo">Không ai còn thiếu.</p>'}</section></div>`;
 }
 /* ---- Đối chiếu: bảng lọc + chi tiết ---- */
