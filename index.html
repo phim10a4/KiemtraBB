@@ -61,12 +61,14 @@ summary{cursor:pointer;font-weight:700;min-height:44px;padding:10px 0}
 </style>
 <div class="nhom hang" id="nhom" role="group" aria-label="Loại đơn"></div>
 <main id="chinh"></main>
+<footer class="hang mo" style="max-width:1100px;margin:auto;padding:0 16px 32px"><span id="pban"></span><button id="capnhat" data-v="capnhat">Kiểm tra cập nhật</button></footer>
 <div id="bao" role="status" hidden></div>
 <div class="xem" id="xem" hidden><div class="hang"><button data-v="xoay">Xoay</button><button data-v="to">Phóng to</button><button data-v="dongxem">Đóng</button></div><div class="khung"><img id="xemanh" alt="Ảnh gốc"></div></div>
 <!--DEMO-->
 <script>
 /* ==================== CẤU HÌNH ==================== */
 const CONFIG = {
+  PHIEN_BAN: '2026.12.29.1',         // đổi số này mỗi lần đẩy bản mới
   API_URL: 'https://script.google.com/macros/s/AKfycbxwcMnwveRzQRG__3xnyoiJYHCUzdpGyOXU91mJWi1sogihoI_Jom0TOAYmULbQXJgVVg/exec',                       // dán link Ứng dụng web Apps Script (kết thúc bằng /exec)
   NGUONG: { kg: 0.1, khac: 1 },      // lệch từ mức này trở lên thì báo
   LECH_NGHI: 0.15,                   // số cân lệch hơn 15% so với đặt thì bắt người xem lại
@@ -301,7 +303,22 @@ const DEMO = window.DEMO || null, homNay = () => { const d = new Date(); return 
 const S = { ngay: DEMO ? DEMO.ngay : homNay(), don: [], recs: new Map(), tab: 'kq', nhom: 'tat', loc: { kho: true, bb: true }, viec: [], anh: new Map(), tin: null, tai: false, mo: new Set(), doc: new Map() };
 const R = (loai, id) => S.recs.get(loai + '~' + id) || null;
 R.all = loai => [...S.recs].filter(([k]) => k.startsWith(loai + '~')).map(([k, json]) => ({ id: k.slice(loai.length + 1), json }));
-let hen, K = null, luot = 0;
+let hen, K = null, luot = 0, banMoi = '';
+/* So phiên bản đang chạy với bản trên web */
+async function kiemCapNhat(im) {
+  if (DEMO) return im || bao('Bản xem thử không có cập nhật.');
+  try {
+    const t = await (await fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' })).text(), v = (t.match(/PHIEN_BAN: '([^']+)'/) || [])[1];
+    if (!v) throw new Error('không đọc được phiên bản');
+    banMoi = v !== CONFIG.PHIEN_BAN ? v : ''; $('#capnhat').textContent = banMoi ? `Cập nhật lên ${v}` : 'Kiểm tra cập nhật'; $('#capnhat').className = banMoi ? 'chinh' : '';
+    if (banMoi) bao(`Có phiên bản mới ${v}. Kéo xuống cuối trang để cập nhật.`, 6000); else if (!im) bao('Bạn đang dùng bản mới nhất');
+  } catch (e) { if (!im) bao('Chưa kiểm tra được: ' + e.message); }
+}
+function capNhat() {
+  if (!banMoi) return kiemCapNhat();
+  if (cho.size || dangLuu || S.viec.some(v => v.tt !== 'loi')) return bao('Đang lưu hoặc đọc ảnh, chờ xong rồi cập nhật');
+  location.replace(location.pathname + '?v=' + encodeURIComponent(banMoi));
+}
 function bao(t, lau = 3500) { const b = $('#bao'); b.textContent = t; b.hidden = false; clearTimeout(hen); hen = setTimeout(() => b.hidden = true, lau); }
 async function goi(viec, them = {}) {
   const r = await fetch(CONFIG.API_URL, { method: 'POST', body: JSON.stringify({ pin: nho.doc('pin'), viec, ngay: S.ngay, nguoi: nho.doc('ten'), ...them }) });
@@ -508,7 +525,7 @@ document.addEventListener('click', async e => {
     bops() { luu([{ loai: 'ps', id, json: { ...R('ps', id), bo: true } }]); }, xnbb() { suaBB(id, { xn: true, so: K.bbs.find(x => x.id === id).t.o.id }); },
     goiy() { const x = K.bbs.find(y => y.id === id); suaBB(id, { sua: { ...x.b.sua, [x.t.goiY.j]: x.t.goiY.sl } }); },
     xoabb() { if (S.mo.has(id)) { S.mo.delete(id); luu([{ loai: 'bb', id, json: null }]); } else { S.mo.add(id); ve(); } },
-    tailai() { taiNgay(); }, doctrang() { docLaiTrang(id); }, daky() { suaBB(id, { ky: 'co' }); },
+    capnhat() { capNhat(); }, tailai() { taiNgay(); }, doctrang() { docLaiTrang(id); }, daky() { suaBB(id, { ky: 'co' }); },
     xoatrang() { if (S.mo.has(id)) { S.mo.delete(id); xoaTrang(id); } else { S.mo.add(id); ve(); } },
     bo() { luu([{ loai: 'bo', id, json: { bo: true } }]); bao('Đã bỏ khỏi danh sách thiếu biên bản'); },
     thulai() { const x = S.viec.find(y => y.id === id); x.tt = 'cho'; x.loi = ''; x.ngay = S.ngay; ve(); chayAnh(); }, boviec() { S.viec = S.viec.filter(y => y.id !== id); ve(); },
@@ -529,6 +546,8 @@ document.addEventListener('change', e => {
 document.addEventListener('input', e => { if (e.target.id === 'tin') S.tin = e.target.value; });
 document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'vao') { nho.ghi('ten', $('#v_ten').value.trim()); nho.ghi('pin', $('#v_pin').value.trim()); taiNgay(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#xem').hidden = true; });
+$('#pban').textContent = 'Phiên bản ' + CONFIG.PHIEN_BAN; kiemCapNhat(true);
+document.addEventListener('visibilitychange', () => document.hidden || kiemCapNhat(true));
 if (DEMO || (CONFIG.API_URL && nho.doc('pin'))) taiNgay(); else ve();
 }
 </script>
