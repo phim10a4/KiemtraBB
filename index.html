@@ -106,7 +106,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0}
 <script>
 /* ==================== CẤU HÌNH ==================== */
 const CONFIG = {
-  PHIEN_BAN: '2026.12.29.7',         // đổi số này mỗi lần đẩy bản mới
+  PHIEN_BAN: '2026.12.29.8',         // đổi số này mỗi lần đẩy bản mới
   API_URL: 'https://script.google.com/macros/s/AKfycbxwcMnwveRzQRG__3xnyoiJYHCUzdpGyOXU91mJWi1sogihoI_Jom0TOAYmULbQXJgVVg/exec',                       // dán link Ứng dụng web Apps Script (kết thúc bằng /exec)
   /* Dung sai cân: chỉ báo khi lệch TỪ kg trở lên VÀ QUÁ phanTram % khối lượng.
      Ví dụ 1%: đi 1kg thiếu 0,2 thì báo; đi 100kg thiếu 1 thì bỏ qua. Hàng đếm (quả, con, gói) lệch từ khac là báo. */
@@ -650,7 +650,7 @@ const DAN_KHO = soDong => ['QUY TẮC BẮT BUỘC (thay cho mọi quy tắc kh�
   '- Không thêm dấu phẩy hay dấu cộng vào đầu so_viet.',
   '- gach_hang: có nét BÚT gạch ngang qua tên hàng của chính dòng đó, kể cả nét chỉ gạch một phần hoặc hơi lệch xuống chân chữ. gach_so: có nét bút gạch chéo hoặc ngang qua số in.',
   '- ghi_chu: chỉ chữ VIẾT TAY. Chữ in ở cột ghi chú (GIAO 7H, SIZE...) thì bỏ qua, để null.',
-  '- viet_them: chỉ chữ viết tay nằm ngoài bảng, hoặc hàng viết thêm chen vào bảng (ví dụ "+ Xương gà 5 → 4,9").'].join('\n');
+  '- viet_them: chỉ chữ viết tay nằm ngoài bảng, hoặc hàng viết thêm chen vào bảng ở cột ghi chú (ví dụ "+ Xương gà 5 → 4,9" cạnh dòng Chân gà ta: khach là khách của dòng đó, hang Xương gà, so_viet 4,9). nguyen_van chép đủ cả tên khách đứng đầu. Nhiều gạch đầu dòng dưới một tên khách thì mỗi dòng đều điền khach đó. Ghi chú cạnh một dòng hàng (trả hàng, nợ...) thì đưa vào ghi_chu của dòng, không đưa vào viet_them.'].join('\n');
 async function docTrang(b64, lines, ngay, ghi) {
   ghi('Đang nắn trang…'); await nghi(.05); const g = await chiaDai(b64); ghi('');
   const r = await goiAI('docKho', { ngay, b64, manh: g ? g.manh : undefined, soDong: g ? g.hop.length : undefined, dan: g ? DAN_KHO(g.hop.length) : undefined, ds: [...lines.map((L, i) => ({ i, kh: L.kh, hang: L.hang, dat: L.dat })), ...(g ? [{ i: '\n' + DAN_KHO(g.hop.length) + '\n' }] : [])] }, ghi);
@@ -707,6 +707,7 @@ function tuKho(r, lines, ten, dau, thay) {
   /* Chụp lại một trang đã tải: đa số mặt hàng trùng nhau -> thay bản đọc cũ, giữ số đã sửa tay */
   const cu = R.all('trang').filter(t => { const n = [...moi].filter(k => R('kho', k)?.trang === t.id).length; return t.id === thay || moi.size > 0 && n / moi.size >= 0.6; }).map(t => t.id);
   const psCu = R.all('ps').filter(p => cu.some(id => p.id.startsWith(id + '_')));
+  if (thay) R.all('kho').filter(k => k.json.trang === thay && !moi.has(k.id)).forEach(k => ra.push({ loai: 'kho', id: k.id, json: k.json.sua ? { sua: k.json.sua } : null }));   // bản đọc cũ gán nhầm dòng thì bỏ
   cu.forEach(id => ra.push({ loai: 'trang', id, json: null })); psCu.forEach(p => ra.push({ loai: 'ps', id: p.id, json: null }));
   r.kq.khach.forEach(k => {
     const L = lines.find(x => chuan(x.kh) === chuan(k.ten)) || lines.find(x => giong(tenKH(x.kh), tenKH(k.ten)) > .8); if (!L) return;
