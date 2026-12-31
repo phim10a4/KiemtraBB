@@ -109,7 +109,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0}
 <script>
 /* ==================== CẤU HÌNH ==================== */
 const CONFIG = {
-  PHIEN_BAN: '2026.12.31.6',         // đổi số này mỗi lần đẩy bản mới
+  PHIEN_BAN: '2026.12.31.7',         // đổi số này mỗi lần đẩy bản mới
   API_URL: 'https://script.google.com/macros/s/AKfycbxwcMnwveRzQRG__3xnyoiJYHCUzdpGyOXU91mJWi1sogihoI_Jom0TOAYmULbQXJgVVg/exec',                       // dán link Ứng dụng web Apps Script (kết thúc bằng /exec)
   /* Dung sai cân: chỉ báo khi lệch TỪ kg trở lên VÀ QUÁ phanTram % khối lượng.
      Ví dụ 1%: đi 1kg thiếu 0,2 thì báo; đi 100kg thiếu 1 thì bỏ qua. Hàng đếm (quả, con, gói) lệch từ khac là báo. */
@@ -160,7 +160,7 @@ function gomDong(don) {                                  // gộp Đơn 1 + Đơ
   const m = new Map();
   don.forEach(o => o.dong.forEach(d => {
     const k = khoaDong(o.kh, d, o.nhom), L = m.get(k) || { k, nhom: o.nhom, kh: o.kh, hang: d.hang, dvt: d.dvt, dat: 0, gia: d.gia || 0, don: [] };
-    L.dat = tron(L.dat + d.sl); if (!L.don.includes(o.id)) L.don.push(o.id); m.set(k, L);
+    L.dat = tron(L.dat + d.sl); if (d.ps) L.ps = tron((L.ps || 0) + d.sl); if (!L.don.includes(o.id)) L.don.push(o.id); m.set(k, L);
   }));
   return [...m.values()];
 }
@@ -216,6 +216,8 @@ function tinhKho(don, R) {
   });
   const coGach = r => !!(r && (r.gh || r.gs));
   const theoKH = new Map(); lines.forEach(L => theoKH.set(L.kh, [...(theoKH.get(L.kh) || []), L]));
+  /* đơn nhập thêm sau 2h sáng mà không có trên đơn tổng: chỉ kết luận khi đơn tổng đã tải gần đủ trang */
+  const demDT = lines.filter(L => !laCong(L) && !(L.ps >= L.dat)), duTrang = demDT.length > 0 && demDT.filter(L => dau.has(L.k)).length >= demDT.length * .9;
   lines.forEach(L => {
     const r = dau.get(L.k), K = R('khach', chuan(L.kh)) || {}, ca = theoKH.get(L.kh);
     L.nguoi = chuanNV((r && r.nguoi) || K.nguoi || ''); L.gc = (r && r.gc) || ''; L.tay = r && r.tay; L.di = null; L.sl = null; L.ly = '';
@@ -225,12 +227,12 @@ function tinhKho(don, R) {
     }
     if (!r || !(r.thay || coGach(r))) {
       const sot = R.all('trang').flatMap(t => t.json.sot || []), con = lines.filter(x => !laCong(x) && !dau.has(x.k)).length;
-      if (sot.some(x => (x.gan || []).includes(chuan(L.kh))) || (sot.length && con <= 8)) L.ly = 'Có dòng trên ảnh chưa đọc được. Tìm xem có phải mặt hàng này không'; else if (ca.some(x => dau.get(x.k)?.trang)) L.ly = 'Không thấy dòng này trên trang đơn tổng đã tải';
+      if (sot.some(x => (x.gan || []).includes(chuan(L.kh))) || (sot.length && con <= 8 && !(L.ps >= L.dat))) L.ly = 'Có dòng trên ảnh chưa đọc được. Tìm xem có phải mặt hàng này không'; else if (!r && L.ps >= L.dat && duTrang) { L.di = true; L.sl = L.dat; L.theoDat = true; L.phat = true; } else if (ca.some(x => dau.get(x.k)?.trang)) L.ly = 'Không thấy dòng này trên trang đơn tổng đã tải';
       return;
     }
     const di = coGach(r) || (K.gt && !ca.some(x => coGach(dau.get(x.k))));
     L.di = !!di; L.sl = 0;
-    if (di) { const in1 = r.si ?? L.dat, s = r.sv ? suySo(r.sv, in1) : { sl: in1, ly: '' }; if (r.si != null) s.ly = [s.ly, `Trên giấy in ${vn(r.si)}, DDH đang là ${vn(L.dat)}`].filter(Boolean).join('. '); L.chiSo = !!s.ly && !r.ly; L.sl = r.cong && !r.sv ? tron(L.dat + r.cong) : s.sl; L.ly = s.ly; }
+    if (di) { const in1 = r.si ?? L.dat, s = r.sv ? suySo(r.sv, in1) : { sl: in1, ly: '' }; const themPS = L.ps && L.ps < L.dat && r.si != null && Math.abs(r.si - (L.dat - L.ps)) < .01; if (themPS && s.sl != null) s.sl = tron(s.sl + L.ps); else if (r.si != null) s.ly = [s.ly, `Trên giấy in ${vn(r.si)}, DDH đang là ${vn(L.dat)}`].filter(Boolean).join('. '); L.chiSo = !!s.ly && !r.ly; L.sl = r.cong && !r.sv ? tron(L.dat + r.cong) : s.sl; L.ly = s.ly; }
     else if (r.sv && so(r.sv) !== L.dat) L.ly = `Có ghi "${r.sv}" nhưng không gạch`;
     if (r.ly) L.ly = [L.ly, r.ly].filter(Boolean).join('. ');
     if (!L.di && !L.ly && !K.chot && r.trang) {              // chỗ dễ sót nét gạch: bắt người xem lại chứ không im lặng coi là chưa đi
@@ -345,7 +347,7 @@ function doiChieu(don, R) {
     if (o.koBB || R('bo', o.id)) return;
     const Ls = kho.lines.filter(L => L.don.includes(o.id)), nguoi = Ls.map(L => L.nguoi).find(Boolean) || '';
     const x = theoDon.get(o.id);
-    if (!x) { if (Ls.some(L => L.di)) doan.thieuBB.push({ o, nguoi, sau: Ls.filter(L => L.di).map(L => L.hang) }); }
+    if (!x) { if (Ls.some(L => L.di)) doan.thieuBB.push({ o, nguoi, sau: Ls.filter(L => L.di).map(L => L.hang), ps: Ls.length > 0 && Ls.every(L => L.phat) }); }
     else if (x.b.ky !== 'co') doan.thieuKy.push({ o, nguoi, x, chac: x.b.ky === 'khong' });
   });
   /* Tiến độ và danh sách theo người giao */
@@ -374,6 +376,7 @@ function tinNhac(ngay, x, K) {
   const [, m, d] = ngay.split('-'), ky = K.thieuKy.filter(z => chuan(z.nguoi) === chuan(x.ten));
   return [`Nhờ ${x.ten} bổ sung biên bản ngày ${d}/${m}, còn thiếu ${x.thieu.length} tờ:`, ...x.thieu.map(z => `• ${tenKH(z.o.kh)} – ${z.o.id}`), ...(ky.length ? ['Các tờ chưa thấy chữ ký khách:', ...ky.map(z => `• ${tenKH(z.o.kh)} – ${z.o.id}`)] : [])].join('\n');
 }
+const nhomThieu = x => x.nguoi || (laCong(x.o) ? 'Đơn công' : x.ps ? 'Đơn phát sinh sáng' : 'Đơn tư khác');
 function taoTin(ngay, K, nhom = 'tat', them = {}) {        // mặc định chỉ nhắc: hàng thiếu, chưa ký, thiếu biên bản
   const [y, m, d] = ngay.split('-'), ra = [`${CONFIG.TEN_NHOM} ${d}/${m}${nhom === 'tu' ? ' – ĐƠN TƯ' : nhom === 'cong' ? ' – ĐƠN CÔNG' : ''}`], muc = (t, a) => a.length && ra.push('', t, ...a);
   const dg = n => n ? ` (${n})` : '';
@@ -383,8 +386,8 @@ function taoTin(ngay, K, nhom = 'tat', them = {}) {        // mặc định ch�
   if (them.hoi) muc('KHÁCH CÓ NHẬN NHƯNG ĐƠN TỔNG CHƯA GẠCH', K.quenGach.map(x => `• ${tenKH(x.L.kh)} – ${x.L.hang}: ký nhận ${vn(x.nhan)} ${x.L.dvt} (đặt ${vn(x.L.dat)})`));
   muc('THIẾU CHỮ KÝ KHÁCH – nhờ đem ký lại', K.thieuKy.filter(x => x.chac).map(x => `• ${tenKH(x.o.kh)} – ${x.o.id}${dg(x.nguoi)}`));
   muc('CHƯA THẤY CHỮ KÝ TRONG ẢNH – nhờ chụp lại', K.thieuKy.filter(x => !x.chac).map(x => `• ${tenKH(x.o.kh)} – ${x.o.id}${dg(x.nguoi)}`));
-  const g = new Map(); K.thieuBB.forEach(x => { const t = x.nguoi || (laCong(x.o) ? 'Đơn công' : 'Đơn tư khác'); g.set(t, [...(g.get(t) || []), x]); });
-  muc('CHƯA CÓ BIÊN BẢN', [...g].sort((a, b) => /^Đơn (công|tư khác)$/.test(a[0]) - /^Đơn (công|tư khác)$/.test(b[0]) || (a[0] === 'Đơn công') - (b[0] === 'Đơn công')).map(([n, a]) => {
+  const g = new Map(); K.thieuBB.forEach(x => { const t = nhomThieu(x); g.set(t, [...(g.get(t) || []), x]); });
+  muc('CHƯA CÓ BIÊN BẢN', [...g].sort((a, b) => /^Đơn (công|tư khác|phát sinh sáng)$/.test(a[0]) - /^Đơn (công|tư khác|phát sinh sáng)$/.test(b[0]) || (a[0] === 'Đơn công') - (b[0] === 'Đơn công')).map(([n, a]) => {
     if (n === 'Đơn công' && them.gon) return `• Đơn công: còn ${a.length} tờ`;
     const c = new Map(); a.forEach(x => c.set(tenKH(x.o.kh), (c.get(tenKH(x.o.kh)) || 0) + 1));
     return `• ${n}: ${[...c].map(([t, k]) => k > 1 ? `${t} (${k})` : t).join(', ')}`;
@@ -970,7 +973,7 @@ ${muc('Duyệt: app hỏi gì thì làm gì', `<p>Mọi chỗ cần xem nằm ch
 ${muc('Duyệt gồm những gì', bang([['Chỗ AI chưa chắc', 'Chọn số đúng hoặc gõ lại.'], ['Tờ khác số đặt', 'Xác nhận từng tờ, vì chữ viết tay dễ đọc sai. Đúng thì bấm Đúng cả tờ.'], ['Đơn giá nào đúng?', 'Giá in trên biên bản khác giá DDH. Chọn giá đã thống nhất với khách, file MISA lấy theo giá bạn chọn. App không sửa DDH.'], ['Tờ sạch', 'Nằm ở cuối trang, xem hết ảnh rồi bấm Đúng hết một lần. Mọi việc kiểm đều làm ở Duyệt, Lập chứng từ chỉ để xuất file.']]))}
 ${muc('Tờ sạch', bang([['Tờ sạch là gì', 'Có chữ ký khách, không sửa tay, số lượng và đơn giá trên phiếu đúng với DDH, đơn tư thì khớp cả thực cân.'], ['Cách làm', 'Lướt từng ảnh, tờ nào sai bấm Tờ này sai để sửa, còn lại bấm Đúng hết một lần. Tờ chưa xem tới thì app giữ lại.'], ['Theo dõi AI', 'Mục Tổng kết ghi số tờ sạch đã duyệt và số tờ AI đọc sai.']]))}
 ${muc('Lập chứng từ bán hàng', bang([['Chưa duyệt', 'Phiếu đã về nhưng chưa kiểm. Bấm Mở Duyệt, duyệt xong đơn tự vào danh sách xuất file.'], ['Khác số đặt', 'File MISA đã lấy đúng số thực giao. Đơn phải lập tay thì bấm số đơn để chép, tìm trong MISA, rồi sửa theo các dòng app ghi.'], ['Khớp đơn', 'Biên bản đúng số đặt.'], ['Xuất file cho MISA', 'Điền số chứng từ và số phiếu xuất kế tiếp đang hiện trong MISA, bấm Tạo file. Nhập file ở Bán hàng, mũi tên cạnh nút Thêm, Nhập từ excel. Nhập xong bấm Đã nhập vào MISA, rồi ghi sổ.'], ['Món chưa có trong DDH', 'Có món viết thêm, món đổi, hoặc món chưa có giá. App tìm sẵn trong Báo giá tổng của khách, đơn ngày cũ thì lấy báo giá trong backup đúng ngày đó, bạn chọn đúng món, xem lại số lượng và giá rồi bấm Đúng. Làm ngay trên trang Duyệt, xong thì đơn tự vào file.'], ['Đơn phải lập tay', 'DDH thiếu mã khách, khách không nhận món nào, hoặc mã hàng lạ chưa biết tài khoản.'], ['Ảnh bị ngược', 'App tự xoay ảnh biên bản. Tờ nào còn ngược thì bấm vào ảnh rồi bấm Xoay, app nhớ luôn cho mọi máy.'], ['Giao đổi món khác', 'Bấm Có món giao đổi, ghi tên món thực giao vào ô bên cạnh món cũ. App sẽ hỏi mã hàng và đơn giá ngay bên dưới.'], ['Đối chiếu tổng tiền', 'Số tiền app ghi tính theo đơn giá trong DDH, hoặc giá bạn đã chọn khi duyệt. Lập xong thấy lệch thì xem lại đơn giá, thuế hoặc dòng sửa sót.'], ['Đã lập rồi mà biên bản sửa lại', 'Đơn quay về nhóm Khác số đặt để bạn sửa chứng từ.']]))}
-${muc('Hiểu kết quả', bang([['Hàng thiếu', 'Biên bản ít hơn đơn tổng. Đơn công không có đơn tổng nên so với số đặt. Cần hỏi người giao và khách.'], ['Hàng dư', 'Biên bản nhiều hơn đơn tổng, hoặc nhiều hơn số đặt với đơn công.'], ['Hỏi lại kho', 'Khách có ký nhận mà đơn tổng chưa gạch.'], ['Thiếu biên bản', 'Hàng đã đi, tờ chưa nộp.'], ['Phát sinh', 'Đã giao nhưng DDH chưa có đơn. Cần nhập đơn và in biên bản.'], ['Chưa đi', 'Kho không gạch. Bình thường, app không nhắc.']]) + `<p class="mo">Hàng tính kg chỉ báo khi lệch từ ${vn(CONFIG.NGUONG.kg)}kg trở lên và quá ${vn(CONFIG.NGUONG.phanTram)}% khối lượng.</p>`)}
+${muc('Hiểu kết quả', bang([['Thiếu biên bản', 'Đơn tư: đã gạch trên đơn tổng mà chưa có tờ. Đơn nhập thêm sau 2h sáng không kịp in vào đơn tổng cũng được tính. Đơn công: mọi đơn trong ngày. Đơn huỷ hoặc chưa giao thì mở đơn đó ở Đối chiếu, bấm Đơn này không cần biên bản.'], ['Hàng thiếu', 'Biên bản ít hơn đơn tổng. Đơn công không có đơn tổng nên so với số đặt. Cần hỏi người giao và khách.'], ['Hàng dư', 'Biên bản nhiều hơn đơn tổng, hoặc nhiều hơn số đặt với đơn công.'], ['Hỏi lại kho', 'Khách có ký nhận mà đơn tổng chưa gạch.'], ['Thiếu biên bản', 'Hàng đã đi, tờ chưa nộp.'], ['Phát sinh', 'Đã giao nhưng DDH chưa có đơn. Cần nhập đơn và in biên bản.'], ['Chưa đi', 'Kho không gạch. Bình thường, app không nhắc.']]) + `<p class="mo">Hàng tính kg chỉ báo khi lệch từ ${vn(CONFIG.NGUONG.kg)}kg trở lên và quá ${vn(CONFIG.NGUONG.phanTram)}% khối lượng.</p>`)}
 ${muc('Kho ghi trên đơn tổng thế nào', '<ul class="hd"><li>Gạch tên hàng là đã đi. Gạch mà không ghi số là đi đúng số đặt.</li><li>Cân khác số in thì viết đủ số bên cạnh, ví dụ 9,85.</li><li>Gạch tên khách mà không gạch món nào là đi hết.</li><li>Khách có hai đơn cùng món thì ghi một số cân gộp cũng được, app tự cộng các tờ biên bản.</li><li>Tên người giao viết cạnh tên khách, rõ dấu.</li><li>Hàng thêm thì viết đủ khách, tên hàng, số cân.</li></ul>')}
 ${muc('Khi gặp trục trặc', bang([['Chưa có danh sách đơn', 'Bấm Tải lại. Vẫn không có thì kiểm tra ngày giao.'], ['Hết lượt đọc', 'App tự thử lại. Nếu vẫn báo hết lượt trong ngày thì để hôm sau tải tiếp, việc khác vẫn làm được.'], ['Đọc sai cả trang', 'Vào Ảnh đã tải, bấm Đọc lại. Vẫn sai thì chụp lại rồi tải ảnh mới.'], ['Tải nhầm ảnh', 'Vào Ảnh đã tải, bấm Xoá dưới ảnh đó.'], ['Sai tên người giao', 'Cuối trang Tổng quan có danh sách nhân viên, thêm tên đúng vào đó.'], ['Báo chưa lưu được', 'Giữ nguyên trang, app tự lưu lại khi có mạng.'], ['App báo có bản mới', 'Bấm Kiểm tra cập nhật ở góc dưới.']]) + '<p class="mo">Ảnh tự xoá sau 7 ngày, số liệu thì giữ lại. Hãy duyệt xong trong tuần.</p>')}`;
 }
@@ -997,7 +1000,7 @@ function dongBang(x, loai) {
   if (loai === 'phatSinh') return `<button class="r" data-v="suaps" data-id="${esc(x.p.id)}"><span><b>${esc(x.L.kh)}</b><span class="mt">, ${esc(x.L.hang)}</span><span class="mo ph">${esc(x.L.hang)}: ${vn(x.L.sl)}</span><span class="mo" style="display:block">Chưa có trong DDH. Bấm để sửa</span></span><span>${esc(x.L.nguoi || '–')}</span><span>${vn(x.L.sl)}</span><span></span><span></span><span class="chip v">Phát sinh</span></button>`;
   const L = x.L, o = x.o, ids = L ? L.don : [o.id], [, t, c] = LOC[loai], di = !L ? '' : L.di === false ? (loai === 'quenGach' ? 'chưa gạch' : '–') : (L.theoDat && S.nhom !== 'cong' ? '<small class="mo">đặt</small> ' : '') + vn(L.sl), nhan = L && loai !== 'daDuyet' ? vn(x.nhan) : '';
   const phu = L ? L.hang : o.dong.map(e => e.hang).join(', '), chip = `<span class="chip ${c}">${t}${x.d ? `<span class="ph" style="display:inline"> ${dau(x.d)}</span>` : ''}</span>`;
-  return `<button class="r ${S.ct && S.ct.join() === ids.join() ? 'chon' : ''}" data-v="ct" data-id="${esc(ids.join(','))}"><span><b>${esc(tenKH((L || o).kh))}</b><span class="mt">, ${esc(phu)}</span><span class="mo ph">${esc(phu)}${L && loai !== 'khop' && loai !== 'chuaDi' ? `: ${L.di === false ? 'đơn tổng chưa gạch' : (L.theoDat ? 'đặt ' : 'đơn tổng ') + vn(L.sl)}${x.nhan != null ? `, biên bản ${nhan}` : ''}` : ''}</span>${x.ly ? `<span class="mo" style="display:block">${esc(x.ly)}</span>` : ''}${loai === 'thieuKy' ? `<span class="mo" style="display:block">${x.x.b.xn || x.x.b.kyOk ? (x.chac ? 'Đã duyệt: chưa ký' : 'Đã duyệt: ảnh không thấy') : 'Cần duyệt chữ ký'}</span>` : ''}</span><span>${esc((L ? L.nguoi : x.nguoi) || '–')}</span><span>${di}</span><span>${nhan}</span><span class="${x.d < 0 ? 'do' : ''}">${x.d == null ? '' : dau(x.d)}</span>${chip}</button>`;
+  return `<button class="r ${S.ct && S.ct.join() === ids.join() ? 'chon' : ''}" data-v="ct" data-id="${esc(ids.join(','))}"><span><b>${esc(tenKH((L || o).kh))}</b><span class="mt">, ${esc(phu)}</span><span class="mo ph">${esc(phu)}${L && loai !== 'khop' && loai !== 'chuaDi' ? `: ${L.di === false ? 'đơn tổng chưa gạch' : (L.theoDat ? 'đặt ' : 'đơn tổng ') + vn(L.sl)}${x.nhan != null ? `, biên bản ${nhan}` : ''}` : ''}</span>${x.ly ? `<span class="mo" style="display:block">${esc(x.ly)}</span>` : ''}${loai === 'thieuBB' && x.ps ? '<span class="mo" style="display:block">Đơn nhập thêm sau 2h sáng, không có trên đơn tổng</span>' : ''}${loai === 'thieuKy' ? `<span class="mo" style="display:block">${x.x.b.xn || x.x.b.kyOk ? (x.chac ? 'Đã duyệt: chưa ký' : 'Đã duyệt: ảnh không thấy') : 'Cần duyệt chữ ký'}</span>` : ''}</span><span>${esc((L ? L.nguoi : x.nguoi) || '–')}</span><span>${di}</span><span>${nhan}</span><span class="${x.d < 0 ? 'do' : ''}">${x.d == null ? '' : dau(x.d)}</span>${chip}</button>`;
 }
 function hangLoc() {
   const loai = S.locDoi === 'tat' ? Object.keys(LOC).filter(k => k !== 'thieuKy' && k !== 'daDuyet') : [S.locDoi], q = chuan(S.tim);
@@ -1020,7 +1023,7 @@ function soSanh(Ls, bbs, gon) {
 function veCT() {
   const Ls = K.lines.filter(L => L.don.some(id => S.ct.includes(id))), bbs = K.bbs.filter(x => x.t.o && S.ct.includes(x.t.o.id)), o = S.don.find(x => x.id === S.ct[0]);
   const gon = S.ct.length === 1 && bbs.length <= 1 && Ls.every(L => L.don.length === 1), tr = Ls.map(L => R('kho', L.k)?.trang).find(Boolean);
-  return `<aside class="the" id="ct" aria-label="Chi tiết"><div class="hang day"><div><h2 style="margin:0">${esc(o ? tenKH(o.kh) : '')}</h2><span class="mo">${esc(S.ct.join(', '))}</span></div><button data-v="dongct">Đóng</button></div>${soSanh(Ls, bbs, gon)}${bbs.length ? bbs.map(x => theBB(x, gon)).join('') : '<p class="lydo">Chưa có biên bản của đơn này.</p>'}${tr ? `<button data-v="xemanh" data-id="${esc(tr)}" style="margin:10px 0 0"><span class="nk">Đơn tổng</span> Mở ảnh</button>` : ''}${o && !gon ? theKho(o.kh, Ls, 'Đơn tổng') : ''}</aside>`;
+  return `<aside class="the" id="ct" aria-label="Chi tiết"><div class="hang day"><div><h2 style="margin:0">${esc(o ? tenKH(o.kh) : '')}</h2><span class="mo">${esc(S.ct.join(', '))}</span></div><button data-v="dongct">Đóng</button></div>${soSanh(Ls, bbs, gon)}${bbs.length ? bbs.map(x => theBB(x, gon)).join('') : `<p class="lydo">Chưa có biên bản của đơn này.${K.thieuBB.some(x => x.ps && S.ct.includes(x.o.id)) ? ' Đơn nhập thêm sau 2h sáng, không có trên đơn tổng nên app coi là đã đi.' : ''}</p>${S.ct.length === 1 && K.thieuBB.some(x => x.o.id === S.ct[0]) ? `<button data-v="bo" data-id="${esc(S.ct[0])}">Đơn này không cần biên bản</button>` : ''}${S.ct.length === 1 && R('bo', S.ct[0]) ? `<button data-v="bolai" data-id="${esc(S.ct[0])}">Tính lại vào danh sách thiếu</button>` : ''}`}${tr ? `<button data-v="xemanh" data-id="${esc(tr)}" style="margin:10px 0 0"><span class="nk">Đơn tổng</span> Mở ảnh</button>` : ''}${o && !gon ? theKho(o.kh, Ls, 'Đơn tổng') : ''}</aside>`;
 }
 /* ---- Thẻ dùng chung ---- */
 const canL = L => L.ly && !L.nguoiSua;
@@ -1313,8 +1316,8 @@ function bangTK() {
 const gomTen = a => { const c = new Map(); a.forEach(t => c.set(t, (c.get(t) || 0) + 1)); return [...c].map(([t, n]) => n > 1 ? `${t} (${n})` : t); };
 function duBC() {                                         // nội dung ảnh của một ngày
   const T = K.tienDo, nh = S.nhom === 'tat' ? ['tu', 'cong'] : [S.nhom], con = K.canKho + K.canBB, thieu = [...K.hut];
-  const ng = new Map(); K.thieuBB.forEach(x => { const t = x.nguoi || (laCong(x.o) ? 'Đơn công' : 'Đơn tư khác'); ng.set(t, [...(ng.get(t) || []), tenKH(x.o.kh)]); });
-  const cuoi = t => /^Đơn (công|tư khác)$/.test(t) ? (t === 'Đơn công' ? 2 : 1) : 0, [y, m, d] = S.ngay.split('-');
+  const ng = new Map(); K.thieuBB.forEach(x => { const t = nhomThieu(x); ng.set(t, [...(ng.get(t) || []), tenKH(x.o.kh)]); });
+  const cuoi = t => /^Đơn (công|tư khác|phát sinh sáng)$/.test(t) ? (t === 'Đơn công' ? 2 : 1) : 0, [y, m, d] = S.ngay.split('-');
   return { ten: `doi-chieu-${S.ngay}.png`, tieu: 'Đối chiếu biên bản giao hàng', phu: `${['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][new Date(+y, m - 1, +d).getDay()]}, ${d}/${m}/${y}${S.nhom === 'tu' ? ', đơn tư' : S.nhom === 'cong' ? ', đơn công' : ''}`,
     thanh: nh.map(k => [k === 'tu' ? 'Đơn tư' : 'Đơn công', T[k][0], T[k][1]]), so: [[thieu.length, 'Hàng thiếu', 'do'], [K.thieuKy.length, 'Thiếu chữ ký', 'vang'], [K.thieuBB.length, 'Thiếu biên bản', 'xanh']],
     muc: [
@@ -1525,7 +1528,7 @@ document.addEventListener('click', async e => {
     xoabb() { if (S.mo.has(id)) { S.mo.delete(id); luu([{ loai: 'bb', id, json: null }]); } else { S.mo.add(id); ve(); } },
     capnhat() { capNhat(); }, tailai() { taiNgay(); }, doctrang() { docLaiTrang(id); }, daky() { suaBB(id, { ky: 'co' }); },
     xoatrang() { if (S.mo.has(id)) { S.mo.delete(id); xoaTrang(id); } else { S.mo.add(id); ve(); } },
-    bo() { luu([{ loai: 'bo', id, json: { bo: true } }]); bao('Đã bỏ khỏi danh sách thiếu biên bản'); },
+    bo() { luu([{ loai: 'bo', id, json: { bo: true } }]); bao('Đã bỏ khỏi danh sách thiếu biên bản', 6000, NUT_HT); }, bolai() { luu([{ loai: 'bo', id, json: null }]); },
     thulai() { const x = S.viec.find(y => y.id === id); x.tt = 'cho'; x.loi = ''; x.ngay = S.ngay; ve(); chayAnh(); }, boviec() { S.viec = S.viec.filter(y => y.id !== id); ve(); },
     doclai() { docLai(id); }, taolai() { S.tin = null; ve(); }, datlai() { nho.ghi('demo1', ''); taiNgay(); },
     async chep() { const t = $('#tin'); if (!await chepChu(t.value, 'Đã chép, dán vào nhóm Zalo')) { t.select(); bao('Trình duyệt chặn chép tự động, hãy chép đoạn đang chọn'); } }
